@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kladi orders</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e3e4e8">
+<link rel="icon" href="icon-192.png"><link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light;--blue:#1f3cff;--ink:#121317;--soft:#eeeff2}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#e3e4e8;color:var(--ink);font:500 16px/1.5 Archivo,system-ui,sans-serif;font-stretch:112%}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;max-width:820px;margin:auto}
+.logo{font:400 38px/1 'Pirata One',serif;color:var(--blue)}h1{font-weight:900;font-size:30px;line-height:1.1;margin:0 0 12px}
+main,#gate{max-width:820px;margin:auto;padding:8px 16px 60px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:24px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}.btn.l{background:var(--soft);color:var(--ink)}.btn:disabled{opacity:.5}
+.row,.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs{margin:16px 0 10px}.tabs button{background:#fff;border-radius:22px;padding:0 16px;font-weight:700}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#sum{display:grid;grid-template-columns:auto auto 1fr;gap:28px}#sum b{display:block;font-size:26px;font-weight:900;line-height:1.1}#sum span{font-size:14px;color:#54565f}
+input,select,textarea{width:100%;font-size:16px;border:2px solid #b9bcc7;border-radius:12px;padding:10px 12px;background:#fff}label{display:grid;gap:5px;font-weight:700;font-size:14px}
+article{background:#fff;border-radius:16px;margin-top:10px;overflow:hidden}.head{display:flex;justify-content:space-between;gap:12px;width:100%;padding:12px 16px;text-align:left}.head b,.head small{display:block}.head b{font-weight:900}small{font-size:14px;color:#54565f}.r{text-align:right;flex:none}
+.s{font-weight:700}.s.new{color:var(--blue)}.s.cancelled{color:#a80c27}.s.ready,.s.delivered{color:#0c6b38}
+.body{padding:4px 16px 18px;display:grid;gap:14px}.body p{margin:0}.item{border-top:2px solid var(--soft);padding-top:14px;display:grid;gap:8px;justify-items:start}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:460px}.pics canvas{width:100%;aspect-ratio:1/1.17;background:#dcdee4;border-radius:12px;display:block}
+.warn,#msg{background:#ffe3e7;color:#8c0a20;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:700}#msg{max-width:788px;margin:0 auto 12px}.del{color:#a80c27;font-weight:700;justify-self:start;padding:0}.empty{padding:40px 0;color:#54565f}
+</style>
+</head>
+<body>
+<header><div class="logo">Kladi</div><button id="out" hidden style="font-weight:700">Sign out</button></header>
+<p id="msg" role="alert" hidden></p>
+<section id="gate"><h1>Orders</h1><p>Sign in with the owner's Google account to see customer orders.</p><button class="btn" id="in">Sign in with Google</button></section>
+<main id="main" hidden><h1>Orders</h1><div id="sum"></div>
+<div class="tabs"><button data-tab="active">Open</button><button data-tab="done">Finished</button><button data-tab="all">All</button></div>
+<input type="search" id="find" placeholder="Search name, phone or order number" aria-label="Search orders">
+<div id="list"></div><button class="btn l" id="more" hidden style="margin-top:14px">Load older orders</button></main>
+<script src="config.js"></script><script src="garments.js"></script><script src="engine.min.js"></script><script src="design.js"></script><script src="orders.min.js"></script>
+</body>
+</html>

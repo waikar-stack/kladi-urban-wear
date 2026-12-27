@@ -22,5 +22,12 @@ const CONFIG = {
     jersey:  { name: 'Football jersey', price: 1800, sizes: ['S','M','L','XL','XXL'] },
     tank:    { name: 'Tank top',        price: 900,  sizes: ['S','M','L','XL'] },
     tote:    { name: 'Tote bag',        price: 700,  sizes: ['One size'] }
+  },
+  // Where orders are saved. These values are public by design; the database rules protect the orders.
+  firebase: {
+    apiKey: 'AIzaSyCHtA7QzTO7XLhbiEfoQzMPIpS55IBGXmI',
+    authDomain: 'kladi-urban-wear-674d2.firebaseapp.com',
+    projectId: 'kladi-urban-wear-674d2',
+    appId: '1:232698865546:web:f95751ca7f99ef6df8ca73'
   }
 };

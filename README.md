@@ -3,9 +3,12 @@
 A 3D clothes rail and design studio. Plain files, no build step.
 
 - `config.js`: WhatsApp number, prices, delivery fees, bulk discounts, till number, logo. **This is the file to edit.**
+- `orders.html`: the private orders page, with Google sign-in for the owner.
+- `design.js`: printing and artwork, shared by the shop and the orders page.
 - `app.js`: the app itself. The pieces on the rail are in the list called `DROP`.
 - `garments.js`: cloth meshes, made by simulating each garment on a hanger.
 - `engine.min.js`: the 3D renderer, built from `engine.source.js` with three.js (MIT licence).
+- `orders.min.js`: built from `orders.source.js` with the Firebase SDK (Apache 2.0 licence).
 - `fonts.css`: built-in fonts, so the app works offline (open font licences).
 
 ## GitHub Pages
