@@ -1,0 +1,19 @@
+# Kladi Urban Wear
+
+A 3D clothes rail and design studio. Plain files, no build step.
+
+- `config.js`: WhatsApp number, prices, delivery fees, bulk discounts, till number, logo. **This is the file to edit.**
+- `app.js`: the app itself. The pieces on the rail are in the list called `DROP`.
+- `garments.js`: cloth meshes, made by simulating each garment on a hanger.
+- `engine.min.js`: the 3D renderer, built from `engine.source.js` with three.js (MIT licence).
+- `fonts.css`: built-in fonts, so the app works offline (open font licences).
+
+## GitHub Pages
+Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
+
+## Firebase Hosting
+Run these in this folder on your computer:
+
+    npm install -g firebase-tools
+    firebase login
+    firebase deploy --only hosting --project YOUR-PROJECT-ID
