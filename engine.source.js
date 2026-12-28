@@ -75,7 +75,7 @@ export class Garment{
     this.paintArt(this.cv.getContext('2d'),d,res/2000);
     if(!this.tex){this.tex=new THREE.CanvasTexture(this.cv);this.tex.colorSpace=THREE.SRGBColorSpace;this.tex.anisotropy=8}
     if(this.cloth.map!=this.tex){this.cloth.map=this.tex;this.cloth.needsUpdate=true}this.tex.needsUpdate=true;
-    const b=col(d.body),t=col(d.trim),m=this.mats;this.inner.color.copy(b).multiplyScalar(.55);m.body.color.copy(b);m.trim.color.copy(t);m.collar.color.copy(b);m.cord.color.copy(d.trim==d.body?(b.getHSL({}).l>.5?col('#d8d8d8'):col('#3a3a3e')):t);
+    const b=col(d.body),t=col(d.trim),m=this.mats;this.inner.color.copy(b).multiplyScalar(.55);m.body.color.copy(b);m.trim.color.copy(t);m.collar.color.copy(b);m.cord.color.copy(d.trim==d.body?(b.getHSL({}).l>.03?col('#d8d8d8'):col('#3a3a3e')):t);
     const dk=1-Math.min(1,(b.r+b.g+b.b)/1.1),sh=b.clone().lerp(col('#eef2ff'),.35+.35*dk);for(const q of[m.cloth,m.body,m.collar]){q.sheenColor=sh;q.sheen=.28+.35*dk}m.trim.sheenColor=t.clone().lerp(col('#fff'),.35);if(this.pin)this.pin.color.copy(t);
   }
 }
@@ -100,7 +100,7 @@ function renderer(o){const r=new THREE.WebGLRenderer({antialias:true,...o});r.to
 function lights(scene,r){const p=new THREE.PMREMGenerator(r);scene.environment=p.fromScene(new RoomEnvironment(),.03).texture;scene.environmentIntensity=.36;p.dispose();
   const k=new THREE.DirectionalLight(0xfffaf4,2.45);k.shadow.intensity=.8;k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.radius=9;k.shadow.blurSamples=20;k.shadow.bias=-.0006;k.shadow.normalBias=1.2;scene.add(k,k.target);
   const f=new THREE.DirectionalLight(0xdfe8ff,.35);f.position.set(1,.1,.9);scene.add(f);return k}
-function wallTex(){const c=cnv(1024,1024),x=c.getContext('2d');x.fillStyle='#e3e4e8';x.fillRect(0,0,1024,1024);
+function wallTex(){const c=cnv(1024,1024),x=c.getContext('2d');x.fillStyle='#9db3c3';x.fillRect(0,0,1024,1024);
   for(let i=0;i<900;i++){const r=20+rnd()*110,a=rnd()*1024,b=rnd()*1024,g=x.createRadialGradient(a,b,0,a,b,r);const v=rnd()<.5?'255,255,255':'150,152,162';g.addColorStop(0,`rgba(${v},.05)`);g.addColorStop(1,`rgba(${v},0)`);x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)}
   const d=x.getImageData(0,0,1024,1024);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-.5)*7;for(let j=0;j<3;j++)d.data[i+j]+=n}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;return t}
 

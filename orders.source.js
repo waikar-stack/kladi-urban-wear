@@ -3,6 +3,7 @@ import {store,demo} from './store.js';
 import {pdf} from './invoice-pdf.js';
 import {int,qty,garmentCost,orderCost,margin,totals,status,suggest,sides} from './money.js';
 const K=window.KladiDesign,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const low=s=>String(s).toLowerCase().replace('egyptian','Egyptian');
 const ksh=n=>(n<0?'−':'')+'KSh '+Math.abs(Math.round(+n||0)).toLocaleString('en-KE'),pc=n=>(Math.round(n*10)/10).toLocaleString('en-KE').replace('-','−')+'%';
 const iso=d=>d.toLocaleDateString('en-CA',{timeZone:'Africa/Nairobi'}),today=()=>iso(new Date()),plus=n=>iso(new Date(Date.now()+n*864e5));
 const nice=d=>d?new Date(d+'T12:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'';
@@ -48,7 +49,7 @@ function detail(o){const x=expected(o),p=phone(o.phone),m=oMargin(o),v=inv(o);
  return`<div class="in">${o.status=='new'&&x!==null&&x!=o.total?`<p class="warn">Check the price: your current price list gives ${ksh(x)} for this order.</p>`:''}
  <p>${esc(o.phone)}, ${esc(o.area)}<br>${esc(o.delivery)}, ${o.deliveryFee?ksh(o.deliveryFee):'free'}</p>
  <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${p}?text=${encodeURIComponent(`Hi ${o.name}, this is Kladi Urban Wear about your order ${o.no}.`)}">WhatsApp</a><a class="btn l" href="tel:+${p}">Call</a>${v?`<button class="btn l" data-a="goinv" data-id="${esc(v.id)}">${esc(v.no)}, ${status(v,today()).toLowerCase()}</button>`:`<button class="btn l" data-a="fromorder">Create invoice</button>`}</div>
- ${(o.items||[]).map((i,n)=>`<div class="item"><div class="pics" data-n="${n}"><canvas data-side="front"></canvas><canvas data-side="back"></canvas></div><b>${esc(i.name)}</b><p>${esc(GN(i.garment))}, ${esc(String(i.colour).toLowerCase())}<br>${Object.entries(i.sizes||{}).filter(z=>+z[1]).map(([s,q])=>esc(q)+' × '+esc(s)).join(', ')}, ${ksh(i.each)} each</p><button class="btn l" data-print="${n}">Download print files</button></div>`).join('')}
+ ${(o.items||[]).map((i,n)=>`<div class="item"><div class="pics" data-n="${n}"><canvas data-side="front"></canvas><canvas data-side="back"></canvas></div><b>${esc(i.name)}</b><p>${esc(GN(i.garment))}, ${esc(low(i.colour))}<br>${Object.entries(i.sizes||{}).filter(z=>+z[1]).map(([s,q])=>esc(q)+' × '+esc(s)).join(', ')}, ${ksh(i.each)} each</p><button class="btn l" data-print="${n}">Download print files</button></div>`).join('')}
  <p>${esc(o.pieces)} piece${o.pieces==1?'':'s'}, ${ksh(o.subtotal)}${o.discount?`<br>Bulk discount, −${ksh(o.discount)}`:''}<br><b>Total ${ksh(o.total)}</b></p>
  <div class="box"><h2>Margin</h2>${m.known?stat([[ksh(m.profit),'Profit',m.profit<0?'bad':'good'],[pc(m.pct),'Margin'],[ksh(m.cost),'Cost']]):`<p>Add what ${esc([...new Set(m.missing)].map(GN).join(' and ').toLowerCase())} costs you in Margins, or type the real cost here.</p>`}
  <div class="three">${N('Goods','cg',m.known||m.goods?m.goods:'')}${N('Delivery','cd',m.delivery)}${N('Other','co',m.other)}</div><small>${m.saved?'Costs saved for this order.':'Estimated from your cost list. Change any figure to what you really paid.'}</small></div>
@@ -65,12 +66,12 @@ async function shots(){const id=open,o=orders.find(x=>x.id==id);if(!o)return;try
  document.querySelectorAll('.pics').forEach(p=>{const d=design(o.items[p.dataset.n]);if(d)p.querySelectorAll('canvas').forEach(c=>K.picture(c,d,c.dataset.side,480))})}
 const keep=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
 async function print(o,n){await fonts;await pictures(o.id);const i=o.items[n],d=design(i);if(!d)return note('This design could not be read.');const save=(c,f)=>new Promise(r=>c.toBlob(b=>{keep(b,f);setTimeout(r,500)},'image/png'));
- for(const s of['front','back']){const nm=`${o.no}-${+n+1}-${i.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`,m=document.createElement('canvas');K.picture(m,d,s,1200,'#dcdee4');await save(m,`${nm}-${s}.png`);
+ for(const s of['front','back']){const nm=`${o.no}-${+n+1}-${i.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`,m=document.createElement('canvas');K.picture(m,d,s,1200,'#c9d6e0');await save(m,`${nm}-${s}.png`);
   if(d.sides[s].length){const a=K.areaOf(d.g,s),z=3000/Math.max(a[2],a[3]),k=document.createElement('canvas');k.width=a[2]*z;k.height=a[3]*z;const y=k.getContext('2d');y.scale(z,z);y.translate(-a[0],-a[1]);K.artwork(y,d,s,z);await save(k,`${nm}-print-${s}.png`)}}}
 
 /* ---------- invoices ---------- */
 const blank=()=>({customer:{name:'',phone:'',area:'',pin:''},lines:[{desc:'',qty:1,price:''}],discount:0,delivery:0,vat:false,date:today(),due:plus(7),notes:'',payments:[],cost:0});
-const fromOrder=o=>({...blank(),orderId:o.id,customer:{name:o.name,phone:o.phone,area:o.area,pin:''},discount:int(o.discount),delivery:int(o.deliveryFee),lines:(o.items||[]).map(i=>({desc:`${i.name} (${GN(i.garment)}, ${String(i.colour).toLowerCase()}): ${Object.entries(i.sizes||{}).filter(z=>+z[1]).map(([s,q])=>q+' × '+s).join(', ')}`,qty:qty(i),price:int(i.each)}))});
+const fromOrder=o=>({...blank(),orderId:o.id,customer:{name:o.name,phone:o.phone,area:o.area,pin:''},discount:int(o.discount),delivery:int(o.deliveryFee),lines:(o.items||[]).map(i=>({desc:`${i.name} (${GN(i.garment)}, ${low(i.colour)}): ${Object.entries(i.sizes||{}).filter(z=>+z[1]).map(([s,q])=>q+' × '+s).join(', ')}`,qty:qty(i),price:int(i.each)}))});
 function vInvoices(){if(edit)return editor();const live=invoices.filter(v=>!v.void),owed=live.reduce((a,v)=>a+totals(v).due,0),T=today(),late=live.filter(v=>status(v,T)=='Overdue');
  const L=invoices.filter(v=>ivTab=='all'||(ivTab=='paid')==(status(v,T)=='Paid')&&!v.void);
  return`<div class="hd"><h1>Invoices</h1><button class="btn" data-a="newinv">New invoice</button></div>${stat([[ksh(owed),'Owed to you',owed?'bad':''],[late.length,'Overdue'],[ksh(live.reduce((a,v)=>a+(v.payments||[]).filter(p=>p.date?.startsWith(T.slice(0,7))).reduce((b,p)=>b+int(p.amount),0),0)),'Received this month']])}${chips([['open','Unpaid'],['paid','Paid'],['all','All']],ivTab,'iv')}

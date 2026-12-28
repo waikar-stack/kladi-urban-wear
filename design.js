@@ -59,7 +59,7 @@ const ART={
 };
 for(const k in ART)ART[k].slice(1).forEach(a=>a[2]=P(a[1]));
 const areaOf=(g,side)=>AREA[g][side=='back'?1:0]||AREA[g][0];
-const svgArt=k=>`<svg viewBox="0 0 200 200">${ART[k].slice(1).map(a=>`<path fill-rule="evenodd" fill="${a[0]?'#c32526':'#121317'}" d="${a[1]}"/>`).join('')}</svg>`;
+const svgArt=k=>`<svg viewBox="0 0 200 200">${ART[k].slice(1).map(a=>`<path fill-rule="evenodd" fill="${a[0]?'#e3210b':'#1034a6'}" d="${a[1]}"/>`).join('')}</svg>`;
 const FONTS={'Archivo Black':'Heavy',Anton:'Tall','Pirata One':'Gothic','Sedgwick Ave Display':'Tag','Rubik Spray Paint':'Spray','Permanent Marker':'Marker','Rubik Glitch':'Glitch',Graduate:'Varsity',Michroma:'Tech'};
 const IMGS={'kladi-pattern':'pattern.webp'},IC={}; // ids starting with kladi- are our own artwork
 const imgOf=id=>{if(!IC[id]&&IMGS[id]){const i=new Image;i.onload=()=>{i.ok=1;api.onImage()};i.src=IMGS[id];IC[id]=i}return IC[id]};

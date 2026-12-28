@@ -2,6 +2,7 @@
 'use strict';
 {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const low=s=>String(s).toLowerCase().replace('egyptian','Egyptian');
 const ksh=n=>'KSh '+Math.round(n).toLocaleString('en-KE'), clone=o=>JSON.parse(JSON.stringify(o));
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {Stage,offset}=KladiGL,LW=1000;    // garments are drawn on a 1000-unit pattern
@@ -14,23 +15,23 @@ KladiDesign.onImage=()=>{redrawAll();DROP.forEach((d,i)=>[...d.front,...d.back].
 const T=(text,font,s,x,y,x2={})=>({t:'text',text,font,s,x,y,r:0,c:'@1',c2:'@2',...x2}), K=(k,s,x,y,x2={})=>({t:'art',k,s,x,y,r:0,c:'@1',c2:'@0',...x2});
 // colourway: [name, cloth, trim, main ink, second ink]
 const DROP=[
- {g:'tee',name:'Nai Robi Tee',worn:1,ways:[['Black','#1d1e22','#1d1e22','#f3f1ea','#8f939e'],['Bubblegum','#f3a6c8','#f3a6c8','#1d1e22','#ffffff'],['Sun','#f7c916','#f7c916','#1d1e22','#ffffff']],
+ {g:'tee',name:'Nai Robi Tee',worn:1,ways:[['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#a9bccb'],['Black','#1d1e22','#1d1e22','#f4f4f2','#6b8ba4'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1034a6']],
   front:[T('NAI\nROBI.','Archivo Black',1.18,500,385),K('mark',.34,500,545)],back:[K('logo',1.25,500,360),T('1.2921° S   36.8219° E','Michroma',.2,500,530)]},
- {g:'hoodie',name:'Eastlando Hoodie',ways:[['Bone','#e9e2d3','#e9e2d3','#1d1e22','#c4122f'],['Black','#1d1e22','#1d1e22','#f3f1ea','#c4122f'],['Red','#b5182f','#b5182f','#ffffff','#1d1e22']],
+ {g:'hoodie',name:'Eastlando Hoodie',ways:[['Bone','#e9e2d3','#e9e2d3','#1034a6','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#1034a6'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
   front:[T('Eastlando','Pirata One',.92,500,455)],back:[T('Eastlando','Pirata One',1.12,500,320),T('BURUBURU\nUMOJA\nDONHOLM\nKAYOLE\nJERICHO','Anton',.72,500,560)]},
- {g:'tee',name:'Kladi Pattern Tee',ways:[['Black','#1d1e22','#1d1e22','#f3f1ea','#c32526'],['Red','#c32526','#c32526','#f3f1ea','#1d1e22'],['Bone','#e9e2d3','#e9e2d3','#1d1e22','#c32526']],
+ {g:'tee',name:'Kladi Pattern Tee',ways:[['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#e3210b'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
   front:[{t:'img',id:'kladi-pattern',ar:1400/556,s:.74,x:500,y:400,r:0}],back:[K('mark',.6,500,270),T('LOOK GOOD!\nFEEL GOOD!','Anton',.5,500,400)]},
- {g:'varsity',name:'254 Varsity Jacket',ways:[['Black and cream','#1d1e22','#ece5d6','#ece5d6','#c32526'],['Wine and cream','#5c1029','#ece5d6','#ece5d6','#1d1e22'],['Forest and gold','#0e3b2b','#e2a920','#ece5d6','#1d1e22']],
+ {g:'varsity',name:'254 Varsity Jacket',ways:[['Egyptian and stone blue','#1034a6','#6b8ba4','#f4f4f2','#e3210b'],['Scarlet and bone','#e3210b','#e9e2d3','#e9e2d3','#1034a6'],['Black and stone blue','#1d1e22','#6b8ba4','#f4f4f2','#e3210b']],
   front:[K('mark',.72,392,375,{c:'@1'}),T('254','Graduate',.55,612,360)],back:[K('logo',1.75,500,410),T('NAIROBI','Graduate',.62,500,655)]},
- {g:'jersey',name:'Kladi FC Jersey',ways:[['Yellow and green','#f5c518','#0c6b38','#0c3b24','#ffffff'],['Cobalt and white','#1f3cff','#ffffff','#ffffff','#1d1e22'],['Red and black','#c4122f','#1d1e22','#ffffff','#1d1e22']],
+ {g:'jersey',name:'Kladi FC Jersey',ways:[['Scarlet and Egyptian blue','#e3210b','#1034a6','#f4f4f2','#1034a6'],['Egyptian blue and scarlet','#1034a6','#e3210b','#f4f4f2','#e3210b'],['Stone blue and white','#6b8ba4','#f4f4f2','#1034a6','#f4f4f2']],
   front:[T('KLADI','Archivo Black',.82,500,470),K('mark',.4,592,335),T('07','Graduate',.5,408,335)],back:[T('MTAANI','Archivo Black',.55,500,265),T('07','Graduate',2.5,500,485)]},
- {g:'tank',name:'Shamba la Mawe Tank',worn:1,wash:1,ways:[['Washed grey','#8b8e95','#8b8e95','#121317','#ffffff'],['Washed black','#26272b','#26272b','#f0eee8','#c4122f'],['Washed clay','#a4583c','#a4583c','#f7f0e2','#121317']],
+ {g:'tank',name:'Shamba la Mawe Tank',worn:1,wash:1,ways:[['Washed stone blue','#6b8ba4','#6b8ba4','#0b1433','#f4f4f2'],['Washed black','#26272b','#26272b','#f0eee8','#e3210b'],['Washed scarlet','#c93a28','#c93a28','#f7f0e2','#0b1433']],
   front:[T('Shamba\nla Mawe','Rubik Spray Paint',.78,500,500),K('wire',1.55,500,650)],back:[K('globe',1.5,500,470),T('NAIROBI','Michroma',.42,500,680)]},
- {g:'tee',name:'Mathree Tee',ways:[['White','#f4f4f2','#f4f4f2','#1d1e22','#e6321e'],['Black','#1d1e22','#1d1e22','#f3f1ea','#f7c916'],['Cobalt','#1f3cff','#1f3cff','#ffffff','#f7c916']],
+ {g:'tee',name:'Mathree Tee',ways:[['White','#f4f4f2','#f4f4f2','#1034a6','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#ff5a45'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#1034a6']],
   front:[T('CBD\nWESTY\nRONGAI\nUMOJA','Anton',.78,455,420),T('BEBA BEBA','Archivo Black',.3,622,420,{c:'@2',r:-Math.PI/2}),T('MATHREE CULTURE','Michroma',.17,455,620)],back:[K('matatu',1.7,500,400,{c:'@1',c2:'@0'}),T('SHUKISHA HAPO','Anton',.6,500,600,{c:'@2'})]},
- {g:'hoodie',name:'Never Sleeps Hoodie',ways:[['Black','#1d1e22','#1d1e22','#f3f1ea','#1f3cff'],['Lilac','#b9a7e6','#b9a7e6','#1d1e22','#ffffff'],['Grey','#a8abb1','#a8abb1','#1d1e22','#1f3cff']],
+ {g:'hoodie',name:'Never Sleeps Hoodie',ways:[['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#ff5a45'],['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#0b1433','#e3210b']],
   front:[K('logo',1.12,500,460)],back:[T('NAI\nNEVER\nSLEEPS','Archivo Black',.93,500,430),K('sparkle',.55,640,650,{c:'@2'}),T('KLADI NIGHT SHIFT','Michroma',.19,440,650)]},
- {g:'tote',name:'Soko Tote',ways:[['Canvas','#e2d5b8','#e2d5b8','#1d1e22','#c4122f'],['Black','#1b1c1f','#1b1c1f','#f3f1ea','#1f3cff'],['Cobalt','#1f3cff','#1f3cff','#ffffff','#1d1e22']],
+ {g:'tote',name:'Soko Tote',ways:[['Canvas','#e2d5b8','#e2d5b8','#1034a6','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#ff5a45'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#f4f4f2']],
   front:[T('Soko','Pirata One',1.9,500,545),K('barcode',.95,500,725)],back:[K('stamp',2,500,610,{c:'@2'})]}
 ];
 const N=DROP.length;DROP.forEach(d=>d.way=0);
@@ -83,7 +84,7 @@ function ui(){
  const i=focus<0?face():focus,d=DROP[i],key=[focus,i,d.way,back].join();if(key==shown)return;shown=key;
  $('prev').hidden=$('next').hidden=focus<0;$('tags').hidden=focus<0;
  const p=ksh(CONFIG.garments[d.g].price);
- $('cap').innerHTML=focus<0?`<h1>${esc(d.name)}</h1><p>${p}, in ${d.ways.map(w=>esc(w[0].toLowerCase())).join(', ')}</p><div class="row"><button class="btn" data-a="open">See this piece</button><button class="btn w" data-a="blank">Design your own</button></div>`
+ $('cap').innerHTML=focus<0?`<h1>${esc(d.name)}</h1><p>${p}, in ${d.ways.length} colours</p><div class="row"><button class="btn" data-a="open">See this piece</button><button class="btn w" data-a="blank">Design your own</button></div>`
   :`<h1>${esc(d.name)}</h1><div class="row"><div class="pill"><button data-a="front" aria-pressed="${!back}">Front</button><button data-a="back" aria-pressed="${back}">Back</button></div><button data-a="close" style="font-weight:700;text-decoration:underline;text-underline-offset:4px">Back to rail</button></div><div class="row"><button class="btn" data-a="buy">${p}, pick size</button><button class="btn w" data-a="custom">Customise</button></div>`;
  $('tags').innerHTML=d.ways.map((w,n)=>`<button class="tag" style="--c:${w[1]}" data-w="${n}" aria-pressed="${n==d.way}" aria-label="${esc(w[0])}"><i></i></button>`).join('');
  place();
@@ -119,7 +120,7 @@ addEventListener('keydown',e=>{if($('dlg').open||!$('studio').hidden||/INPUT|TEX
  if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1);if(e.key=='Escape'&&focus>=0)close_();if(e.key=='Enter'&&focus<0&&e.target==document.body)open_(face())});
 
 /* ---------- studio ---------- */
-const CL=['#f4f4f2','#e9e2d3','#1d1e22','#8b8e95','#c4122f','#e8641b','#f7c916','#0c6b38','#9fd8c0','#1f3cff','#1a2550','#b9a7e6','#f3a6c8','#5c1029'];
+const CL=['#1034a6','#6b8ba4','#e3210b','#f4f4f2','#e9e2d3','#1d1e22','#8b8e95','#1a2550','#a9bccb','#5c1029','#e8641b','#f7c916','#0c6b38','#f3a6c8'];
 const PHR=['NAIROBI','254','EASTLANDO','WESTY','RONGAI','FORM NI GANI','MTAANI','SHAMBA LA MAWE','TUKO PAMOJA'];
 let D=null,dName='',sd='front',sel=-1,tab='item',hist=[],hi=0,V={s:1,x:0,y:0},editId=null;
 const cv=$('cv'),L=()=>D.sides[sd],ink=()=>lum(D.body)>.5?'#1d1e22':'#f4f4f2';
@@ -135,7 +136,7 @@ function fit(){const r=$('cvw').getBoundingClientRect(),q=Math.min(devicePixelRa
 let dq=0;const draw=()=>{if(!dq)dq=requestAnimationFrame(()=>{dq=0;if(!D||$('studio').hidden)return;const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
  c.setTransform(V.s*V.q,0,0,V.s*V.q,V.x*V.q,V.y*V.q);c.setTransform(1,0,0,1,0,0);c.drawImage(getShot().draw(D,sd,cv.width,cv.height,{s:V.s*V.q,x:V.x*V.q,y:V.y*V.q}),0,0);c.setTransform(V.s*V.q,0,0,V.s*V.q,V.x*V.q,V.y*V.q);
  const a=areaOf(D.g,sd),u=1/V.s;c.setLineDash([8*u,7*u]);c.lineWidth=1.6*u;c.strokeStyle=lum(D.body)>.5?'rgba(18,19,23,.5)':'rgba(255,255,255,.55)';{c.beginPath();const e=(x,y)=>{const f=offset(D.g,sd=='back',x,y);c.lineTo(x+f[0],y+f[1])};for(let i=0;i<=8;i++)e(a[0]+a[2]*i/8,a[1]);for(let i=1;i<=8;i++)e(a[0]+a[2],a[1]+a[3]*i/8);for(let i=7;i>=0;i--)e(a[0]+a[2]*i/8,a[1]+a[3]);for(let i=7;i>0;i--)e(a[0],a[1]+a[3]*i/8);c.closePath();c.stroke()}c.setLineDash([]);
- const l=L()[sel];if(l){const[w,h]=box(l),x=w*l.s/2+8*u,y=h*l.s/2+8*u;const f=offset(D.g,sd=='back',l.x,l.y);c.save();c.translate(l.x+f[0],l.y+f[1]);c.rotate(l.r);c.lineWidth=2.2*u;c.strokeStyle='#1f3cff';c.strokeRect(-x,-y,2*x,2*y);c.beginPath();c.arc(x,y,13*u,0,7);c.fillStyle='#1f3cff';c.fill();c.strokeStyle='#fff';c.stroke();c.beginPath();c.arc(x,y,5*u,.6,5.4);c.stroke();c.restore()}
+ const l=L()[sel];if(l){const[w,h]=box(l),x=w*l.s/2+8*u,y=h*l.s/2+8*u;const f=offset(D.g,sd=='back',l.x,l.y);c.save();c.translate(l.x+f[0],l.y+f[1]);c.rotate(l.r);c.lineWidth=2.2*u;c.strokeStyle='#1034a6';c.strokeRect(-x,-y,2*x,2*y);c.beginPath();c.arc(x,y,13*u,0,7);c.fillStyle='#1034a6';c.fill();c.strokeStyle='#fff';c.stroke();c.beginPath();c.arc(x,y,5*u,.6,5.4);c.stroke();c.restore()}
 })};
 const swatch=(k,cur)=>`<div class="sw">${CL.map(c=>`<button style="--c:${c}" data-c="${k}" data-v="${c}" aria-label="Colour ${c}" aria-pressed="${c==cur}"></button>`).join('')}</div>`;
 const rng=(k,n,a,b,v)=>`<label><span class="lab">${n}</span><input type="range" id="r-${k}" data-r="${k}" min="${a}" max="${b}" value="${v}"></label>`;
@@ -153,7 +154,7 @@ function panel(){
 }
 const mid=()=>{const a=areaOf(D.g,sd);return[a[0]+a[2]/2,a[1]+a[3]*.42]};
 function add(l,w=.72){const[x,y]=mid();l={x,y,r:0,s:1,...l};const b=box(l),a=areaOf(D.g,sd);l.s=Math.min(a[2]*w/b[0],a[3]*.6/b[1]);L().push(l);sel=L().length-1;tab={text:'text',art:'art',img:'logo'}[l.t];push();draw();panel()}
-const addText=t=>add({t:'text',text:t,font:'Archivo Black',c:ink(),c2:'#c32526'},.8);
+const addText=t=>add({t:'text',text:t,font:'Archivo Black',c:ink(),c2:'#e3210b'},.8);
 function clampAll(g0,g1){for(const s of['front','back']){const a=areaOf(g0,s),b=areaOf(g1,s),k=Math.min(b[2]/a[2],b[3]/a[3]);for(const l of D.sides[s]){l.x=b[0]+b[2]/2+(l.x-a[0]-a[2]/2)*k;l.y=b[1]+b[3]/2+(l.y-a[1]-a[3]/2)*k;l.s*=k}}}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;const l=L()[sel];if(l&&{text:'text',art:'art',img:'logo'}[l.t]!=t)sel=-1;$('pb').scrollTop=0;draw();panel()};
 $('pb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset,l=L()[sel];
@@ -215,18 +216,18 @@ const hd=t=>`<div class="hd"><h2>${esc(t)}</h2><button data-s="x" style="font-we
 const sample=()=>CONFIG.samplePrices?'<p class="note">Sample prices for now.</p>':'';
 let pend=null;
 function sizes(item,id=null){const g=CONFIG.garments[item.design.g],old=bag.find(b=>b.id==id);pend={...item,id:id||newId(),sizes:{}};g.sizes.forEach(s=>pend.sizes[s]=old?.sizes[s]||0);if(!qty(pend))pend.sizes[g.sizes.includes('M')?'M':g.sizes[0]]=1;pickSheet()}
-function pickSheet(){const n=qty(pend),pc=off(n);sheet(hd(pend.name)+`<p>${esc(CONFIG.garments[pend.design.g].name)}, ${ksh(each(pend))} each${pend.custom?' with your design printed':', in '+esc(pend.colour.toLowerCase())}</p><div class="sz">${Object.entries(pend.sizes).map(([s,q])=>`<div><b>${esc(s)}</b><span class="st"><button data-s="-" data-z="${esc(s)}" aria-label="One less ${esc(s)}">−</button><output>${q}</output><button data-s="+" data-z="${esc(s)}" aria-label="One more ${esc(s)}">+</button></span></div>`).join('')}</div>${pc?`<p><b>${pc}% off</b> for ${n} pieces, taken off in the bag.</p>`:`<p class="note">Order ${CONFIG.bulk[0][0]} or more pieces and get ${CONFIG.bulk[0][1]}% off.</p>`}<button class="btn" data-s="add" ${n?'':'disabled style="opacity:.4"'}>Add ${n} to bag, ${ksh(n*each(pend))}</button>${sample()}`)}
+function pickSheet(){const n=qty(pend),pc=off(n);sheet(hd(pend.name)+`<p>${esc(CONFIG.garments[pend.design.g].name)}, ${ksh(each(pend))} each${pend.custom?' with your design printed':', in '+esc(low(pend.colour))}</p><div class="sz">${Object.entries(pend.sizes).map(([s,q])=>`<div><b>${esc(s)}</b><span class="st"><button data-s="-" data-z="${esc(s)}" aria-label="One less ${esc(s)}">−</button><output>${q}</output><button data-s="+" data-z="${esc(s)}" aria-label="One more ${esc(s)}">+</button></span></div>`).join('')}</div>${pc?`<p><b>${pc}% off</b> for ${n} pieces, taken off in the bag.</p>`:`<p class="note">Order ${CONFIG.bulk[0][0]} or more pieces and get ${CONFIG.bulk[0][1]}% off.</p>`}<button class="btn" data-s="add" ${n?'':'disabled style="opacity:.4"'}>Add ${n} to bag, ${ksh(n*each(pend))}</button>${sample()}`)}
 function bagSheet(){
  if(!bag.length)return sheet(hd('Your bag')+'<p>Nothing in here yet. Pick a piece off the rail or design your own.</p><button class="btn" data-s="x">Back to the rail</button>');
  const t=sums(),cust=bag.some(b=>b.custom);
- sheet(hd('Your bag')+bag.map((b,i)=>`<div class="it"><canvas data-i="${i}"></canvas><div><b>${esc(b.name)}</b><br>${esc(CONFIG.garments[b.design.g].name)}, ${esc(b.colour.toLowerCase())}<br>${Object.entries(b.sizes).filter(x=>x[1]).map(([s,q])=>q+' × '+esc(s)).join(', ')}<br><b>${ksh(qty(b)*each(b))}</b><br><button class="lk" data-s="edit" data-i="${i}">${b.custom?'Edit design':'Change sizes'}</button><button class="lk" data-s="rm" data-i="${i}">Remove</button></div></div>`).join('')+
+ sheet(hd('Your bag')+bag.map((b,i)=>`<div class="it"><canvas data-i="${i}"></canvas><div><b>${esc(b.name)}</b><br>${esc(CONFIG.garments[b.design.g].name)}, ${esc(low(b.colour))}<br>${Object.entries(b.sizes).filter(x=>x[1]).map(([s,q])=>q+' × '+esc(s)).join(', ')}<br><b>${ksh(qty(b)*each(b))}</b><br><button class="lk" data-s="edit" data-i="${i}">${b.custom?'Edit design':'Change sizes'}</button><button class="lk" data-s="rm" data-i="${i}">Remove</button></div></div>`).join('')+
  `<label><span class="lab">Your name</span><input type="text" id="wn" maxlength="80" autocomplete="name" value="${esc(who.name)}"></label><label><span class="lab">Phone number</span><input type="text" inputmode="tel" id="wp" autocomplete="tel" maxlength="20" placeholder="07…" value="${esc(who.phone)}"></label><label><span class="lab">Area or town</span><input type="text" id="wa" maxlength="120" value="${esc(who.area)}"></label><label><span class="lab">Delivery</span><select id="wd">${CONFIG.delivery.map(([n,p],i)=>`<option value="${i}" ${i==who.del?'selected':''}>${esc(n)}, ${p?ksh(p):'free'}</option>`).join('')}</select></label><div class="tot" id="tot"></div>`+
  `<p id="oerr" role="alert" style="color:#a80c27;font-weight:700" hidden></p><div style="display:grid;gap:10px"><button class="btn" data-s="order">Place order</button><button class="btn l" data-s="pics">Get pictures of your order</button></div><p class="note">We keep your name, phone number, area and design so we can make and deliver your order.</p>${sample()}`);
  $('sheet').querySelectorAll('canvas').forEach(c=>{const b=bag[c.dataset.i];picture(c,b.design,b.design.sides.front.length?'front':'back',240)});tot();
 }
 function tot(){const t=sums(),r=(a,b,c='')=>`<div class="${c}"><span>${a}</span><span>${b}</span></div>`;$('tot').innerHTML=r(t.n+(t.n==1?' piece':' pieces'),ksh(t.sub))+(t.cut?r(`Bulk discount ${t.pc}%`,'−'+ksh(t.cut)):'')+r('Delivery',t.del?ksh(t.del):'Free')+r('Total',ksh(t.total),'big');}
 const waLink=t=>`https://wa.me/${CONFIG.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(t)}`;
-function msg(no){const t=sums();return[no?`Hi Kladi, I just placed order ${no}:`:`Hi Kladi, I'd like to order:`,'',...bag.map((b,i)=>`${i+1}. ${b.name} (${CONFIG.garments[b.design.g].name}, ${b.colour.toLowerCase()})\n   Sizes: ${Object.entries(b.sizes).filter(x=>x[1]).map(([s,q])=>q+' x '+s).join(', ')}\n   ${ksh(qty(b)*each(b))}`+(b.custom?no?'\n   Custom design, saved with the order':'\n   Custom design, pictures to follow':'')),'',t.cut?`Bulk discount ${t.pc}%: -${ksh(t.cut)}`:'',`Delivery: ${CONFIG.delivery[who.del][0]}, ${t.del?ksh(t.del):'free'}`,`Total: ${ksh(t.total)}`,'',who.name&&'Name: '+who.name,who.phone&&'Phone: '+who.phone,who.area&&'Area: '+who.area].filter((x,i,a)=>x||a[i-1]).join('\n').trim()}
+function msg(no){const t=sums();return[no?`Hi Kladi, I just placed order ${no}:`:`Hi Kladi, I'd like to order:`,'',...bag.map((b,i)=>`${i+1}. ${b.name} (${CONFIG.garments[b.design.g].name}, ${low(b.colour)})\n   Sizes: ${Object.entries(b.sizes).filter(x=>x[1]).map(([s,q])=>q+' x '+s).join(', ')}\n   ${ksh(qty(b)*each(b))}`+(b.custom?no?'\n   Custom design, saved with the order':'\n   Custom design, pictures to follow':'')),'',t.cut?`Bulk discount ${t.pc}%: -${ksh(t.cut)}`:'',`Delivery: ${CONFIG.delivery[who.del][0]}, ${t.del?ksh(t.del):'free'}`,`Total: ${ksh(t.total)}`,'',who.name&&'Name: '+who.name,who.phone&&'Phone: '+who.phone,who.area&&'Area: '+who.area].filter((x,i,a)=>x||a[i-1]).join('\n').trim()}
 /* ---------- saving an order (Firestore, no sign-in needed) ---------- */
 const FB=CONFIG.firebase,DB=`projects/${FB.projectId}/databases/(default)/documents`;
 const val=v=>typeof v=='string'?{stringValue:v}:Number.isInteger(v)?{integerValue:String(v)}:typeof v=='number'?{doubleValue:v}:typeof v=='boolean'?{booleanValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(val)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,val(x)]))}};
@@ -262,7 +263,7 @@ async function placeOrder(btn){
 const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 async function pictures(){
  const fs=[];for(const[i,b]of bag.entries()){
-  const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');x.fillStyle='#dcdee4';x.fillRect(0,0,1600,1000);
+  const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');x.fillStyle='#c9d6e0';x.fillRect(0,0,1600,1000);
   for(const[n,s]of['front','back'].entries()){const k=document.createElement('canvas');picture(k,b.design,s,820);x.drawImage(k,n*800-10,20)}
   const nm=`kladi-${i+1}-${b.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`;fs.push(new File([await blob(c)],nm+'.png',{type:'image/png'}));
   if(b.custom)for(const s of['front','back'])if(b.design.sides[s].length){const a=areaOf(b.design.g,s),z=3000/Math.max(a[2],a[3]),k=document.createElement('canvas');k.width=a[2]*z;k.height=a[3]*z;const y=k.getContext('2d');y.scale(z,z);y.translate(-a[0],-a[1]);artwork(y,b.design,s,z);fs.push(new File([await blob(k)],`${nm}-print-${s}.png`,{type:'image/png'}))}
