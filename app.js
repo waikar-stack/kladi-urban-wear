@@ -9,27 +9,29 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.opacity=0,2200)};
 
 const {ART,FONTS,IMGS,imgOf,box,areaOf,svgArt,artwork,paintArt,getShot,picture}=KladiDesign;
-KladiDesign.onImage=()=>redrawAll();
+KladiDesign.onImage=()=>{redrawAll();DROP.forEach((d,i)=>[...d.front,...d.back].some(l=>l.t=='img')&&paintItem(i));kick()};
 /* ---------- the drop ---------- */
 const T=(text,font,s,x,y,x2={})=>({t:'text',text,font,s,x,y,r:0,c:'@1',c2:'@2',...x2}), K=(k,s,x,y,x2={})=>({t:'art',k,s,x,y,r:0,c:'@1',c2:'@0',...x2});
 // colourway: [name, cloth, trim, main ink, second ink]
 const DROP=[
  {g:'tee',name:'Nai Robi Tee',worn:1,ways:[['Black','#1d1e22','#1d1e22','#f3f1ea','#8f939e'],['Bubblegum','#f3a6c8','#f3a6c8','#1d1e22','#ffffff'],['Sun','#f7c916','#f7c916','#1d1e22','#ffffff']],
-  front:[T('NAI\nROBI.','Archivo Black',1.18,500,385),T('KLADI URBAN WEAR','Michroma',.2,500,530)],back:[T('Kladi','Pirata One',1.5,500,330),T('1.2921° S   36.8219° E','Michroma',.2,500,430)]},
+  front:[T('NAI\nROBI.','Archivo Black',1.18,500,385),K('mark',.34,500,545)],back:[K('logo',1.25,500,360),T('1.2921° S   36.8219° E','Michroma',.2,500,530)]},
  {g:'hoodie',name:'Eastlando Hoodie',ways:[['Bone','#e9e2d3','#e9e2d3','#1d1e22','#c4122f'],['Black','#1d1e22','#1d1e22','#f3f1ea','#c4122f'],['Red','#b5182f','#b5182f','#ffffff','#1d1e22']],
   front:[T('Eastlando','Pirata One',.92,500,455)],back:[T('Eastlando','Pirata One',1.12,500,320),T('BURUBURU\nUMOJA\nDONHOLM\nKAYOLE\nJERICHO','Anton',.72,500,560)]},
- {g:'varsity',name:'254 Varsity Jacket',ways:[['Black and cream','#1d1e22','#ece5d6','#ece5d6','#1f3cff'],['Wine and cream','#5c1029','#ece5d6','#ece5d6','#1d1e22'],['Forest and gold','#0e3b2b','#e2a920','#ece5d6','#1d1e22']],
-  front:[T('K','Graduate',1.35,392,380,{out:1}),T('254','Graduate',.55,612,360)],back:[T('KLADI','Graduate',1.0,500,340,{curve:36,out:1}),K('matatu',1.25,500,520),T('NAIROBI','Graduate',.66,500,690)]},
+ {g:'tee',name:'Kladi Pattern Tee',ways:[['Black','#1d1e22','#1d1e22','#f3f1ea','#c32526'],['Red','#c32526','#c32526','#f3f1ea','#1d1e22'],['Bone','#e9e2d3','#e9e2d3','#1d1e22','#c32526']],
+  front:[{t:'img',id:'kladi-pattern',ar:1400/556,s:.74,x:500,y:400,r:0}],back:[K('mark',.6,500,270),T('LOOK GOOD!\nFEEL GOOD!','Anton',.5,500,400)]},
+ {g:'varsity',name:'254 Varsity Jacket',ways:[['Black and cream','#1d1e22','#ece5d6','#ece5d6','#c32526'],['Wine and cream','#5c1029','#ece5d6','#ece5d6','#1d1e22'],['Forest and gold','#0e3b2b','#e2a920','#ece5d6','#1d1e22']],
+  front:[K('mark',.72,392,375,{c:'@1'}),T('254','Graduate',.55,612,360)],back:[K('logo',1.75,500,410),T('NAIROBI','Graduate',.62,500,655)]},
  {g:'jersey',name:'Kladi FC Jersey',ways:[['Yellow and green','#f5c518','#0c6b38','#0c3b24','#ffffff'],['Cobalt and white','#1f3cff','#ffffff','#ffffff','#1d1e22'],['Red and black','#c4122f','#1d1e22','#ffffff','#1d1e22']],
-  front:[T('KLADI','Archivo Black',.82,500,470),K('sparkle',.34,592,335),T('07','Graduate',.5,408,335)],back:[T('MTAANI','Archivo Black',.55,500,265),T('07','Graduate',2.5,500,485)]},
+  front:[T('KLADI','Archivo Black',.82,500,470),K('mark',.4,592,335),T('07','Graduate',.5,408,335)],back:[T('MTAANI','Archivo Black',.55,500,265),T('07','Graduate',2.5,500,485)]},
  {g:'tank',name:'Shamba la Mawe Tank',worn:1,wash:1,ways:[['Washed grey','#8b8e95','#8b8e95','#121317','#ffffff'],['Washed black','#26272b','#26272b','#f0eee8','#c4122f'],['Washed clay','#a4583c','#a4583c','#f7f0e2','#121317']],
   front:[T('Shamba\nla Mawe','Rubik Spray Paint',.78,500,500),K('wire',1.55,500,650)],back:[K('globe',1.5,500,470),T('NAIROBI','Michroma',.42,500,680)]},
  {g:'tee',name:'Mathree Tee',ways:[['White','#f4f4f2','#f4f4f2','#1d1e22','#e6321e'],['Black','#1d1e22','#1d1e22','#f3f1ea','#f7c916'],['Cobalt','#1f3cff','#1f3cff','#ffffff','#f7c916']],
   front:[T('CBD\nWESTY\nRONGAI\nUMOJA','Anton',.78,455,420),T('BEBA BEBA','Archivo Black',.3,622,420,{c:'@2',r:-Math.PI/2}),T('MATHREE CULTURE','Michroma',.17,455,620)],back:[K('matatu',1.7,500,400,{c:'@1',c2:'@0'}),T('SHUKISHA HAPO','Anton',.6,500,600,{c:'@2'})]},
  {g:'hoodie',name:'Never Sleeps Hoodie',ways:[['Black','#1d1e22','#1d1e22','#f3f1ea','#1f3cff'],['Lilac','#b9a7e6','#b9a7e6','#1d1e22','#ffffff'],['Grey','#a8abb1','#a8abb1','#1d1e22','#1f3cff']],
-  front:[T('Kladi','Sedgwick Ave Display',1.05,500,460,{r:-.05})],back:[T('NAI\nNEVER\nSLEEPS','Archivo Black',.93,500,430),K('sparkle',.55,640,650,{c:'@2'}),T('KLADI NIGHT SHIFT','Michroma',.19,440,650)]},
+  front:[K('logo',1.12,500,460)],back:[T('NAI\nNEVER\nSLEEPS','Archivo Black',.93,500,430),K('sparkle',.55,640,650,{c:'@2'}),T('KLADI NIGHT SHIFT','Michroma',.19,440,650)]},
  {g:'tote',name:'Soko Tote',ways:[['Canvas','#e2d5b8','#e2d5b8','#1d1e22','#c4122f'],['Black','#1b1c1f','#1b1c1f','#f3f1ea','#1f3cff'],['Cobalt','#1f3cff','#1f3cff','#ffffff','#1d1e22']],
-  front:[T('Soko','Pirata One',1.9,500,545),K('barcode',.95,500,725)],back:[T('Kladi','Pirata One',1.9,500,610)]}
+  front:[T('Soko','Pirata One',1.9,500,545),K('barcode',.95,500,725)],back:[K('stamp',2,500,610,{c:'@2'})]}
 ];
 const N=DROP.length;DROP.forEach(d=>d.way=0);
 const designOf=d=>{const w=d.ways[d.way],m={'@0':w[1],'@1':w[3],'@2':w[4]},f=a=>a.map(l=>({...l,c:m[l.c]||l.c,c2:m[l.c2]||l.c2}));return{g:d.g,body:w[1],trim:w[2],worn:d.worn,wash:d.wash,sides:{front:f(d.front),back:f(d.back)}}};
@@ -39,7 +41,7 @@ const stage=$('stage'),RES=innerWidth<700?1024:2048;
 let gl;try{gl=new Stage($('gl'),N,paintArt)}catch(e){$('cap').innerHTML='<h1>This phone cannot show the 3D rail</h1><p>Try opening the link in Chrome or Safari, and update your browser if you can.</p>';throw e}
 const items=DROP.map((d,i)=>({x:innerWidth*1.35+i*90,y:0,s:.6,r:76,z:0,vz:0}));
 const paintItem=(i,res=focus==i?2048:RES)=>gl.items[i].set(designOf(DROP[i]),res);
-let pos=2,focus=-1,back=false,W=0,H=0,BW=0,BH=0;
+let pos=4,focus=-1,back=false,W=0,H=0,BW=0,BH=0;
 function size(){
  W=stage.clientWidth;H=stage.clientHeight;const land=W>H;
  BH=Math.min(H*(land?.72:.68),H-HD-190,W*(land?.5:.9)*1.05);BW=BH/1.05;
@@ -68,9 +70,9 @@ function tick(t){
   gl.put(items.indexOf(a),a.x,a.y,a.s*BW/LW,a.r*Math.PI/180,-a.z*Math.PI/180);
  }
  const want=focus<0?0:H*.6;railOff+=(want-railOff)*e;mv=Math.max(mv,Math.abs(want-railOff));gl.railAt(railY(),Math.max(3,Math.min(6,W/170)),railOff);gl.render();
- raf=mv>.15?requestAnimationFrame(tick):0;
+ raf=mv>.15?requestAnimationFrame(tick):0;if(!raf)gl.rest(true);
 }
-const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+const kick=()=>{if(!raf){gl.rest(false);last=performance.now();raf=requestAnimationFrame(tick)}};
 function place(){
  const cap=$('cap');
  cap.style.top=(focus<0?railY()+railW()*1.05+(W>H?16:24):HD+BH*.99+16)+'px';
@@ -151,7 +153,7 @@ function panel(){
 }
 const mid=()=>{const a=areaOf(D.g,sd);return[a[0]+a[2]/2,a[1]+a[3]*.42]};
 function add(l,w=.72){const[x,y]=mid();l={x,y,r:0,s:1,...l};const b=box(l),a=areaOf(D.g,sd);l.s=Math.min(a[2]*w/b[0],a[3]*.6/b[1]);L().push(l);sel=L().length-1;tab={text:'text',art:'art',img:'logo'}[l.t];push();draw();panel()}
-const addText=t=>add({t:'text',text:t,font:'Archivo Black',c:ink(),c2:'#1f3cff'},.8);
+const addText=t=>add({t:'text',text:t,font:'Archivo Black',c:ink(),c2:'#c32526'},.8);
 function clampAll(g0,g1){for(const s of['front','back']){const a=areaOf(g0,s),b=areaOf(g1,s),k=Math.min(b[2]/a[2],b[3]/a[3]);for(const l of D.sides[s]){l.x=b[0]+b[2]/2+(l.x-a[0]-a[2]/2)*k;l.y=b[1]+b[3]/2+(l.y-a[1]-a[3]/2)*k;l.s*=k}}}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;const l=L()[sel];if(l&&{text:'text',art:'art',img:'logo'}[l.t]!=t)sel=-1;$('pb').scrollTop=0;draw();panel()};
 $('pb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset,l=L()[sel];
@@ -203,7 +205,7 @@ function dropWhite(l){const i=imgOf(l.id);if(!i?.ok)return;const c=document.crea
 /* ---------- bag ---------- */
 let bag=[],who={name:'',phone:'',area:'',del:0};
 try{const s=JSON.parse(localStorage.kladi2||'{}');bag=s.bag||[];Object.assign(who,s.who);Object.assign(IMGS,s.img)}catch(e){}
-const save=()=>{const used={};bag.forEach(b=>['front','back'].forEach(s=>b.design.sides[s].forEach(l=>{if(l.id)used[l.id]=IMGS[l.id]})));try{localStorage.kladi2=JSON.stringify({bag,who,img:used})}catch(e){try{localStorage.kladi2=JSON.stringify({bag:bag.filter(b=>!JSON.stringify(b.design).includes('"img"')),who})}catch(e){}}
+const save=()=>{const used={};bag.forEach(b=>['front','back'].forEach(s=>b.design.sides[s].forEach(l=>{if(l.id&&!l.id.startsWith('kladi-'))used[l.id]=IMGS[l.id]})));try{localStorage.kladi2=JSON.stringify({bag,who,img:used})}catch(e){try{localStorage.kladi2=JSON.stringify({bag:bag.filter(b=>!JSON.stringify(b.design).includes('"img"')),who})}catch(e){}}
  $('cnt').textContent=bag.reduce((a,b)=>a+qty(b),0)};
 const qty=b=>Object.values(b.sizes).reduce((a,c)=>a+c,0), each=b=>CONFIG.garments[b.design.g].price+(b.custom?CONFIG.customFee:0);
 const off=n=>CONFIG.bulk.reduce((a,[q,p])=>n>=q?p:a,0);
@@ -238,7 +240,7 @@ async function sendOrder(){
  const t=sums();sending=sending||orderNo(); // the same number is reused if a send is retried
  const no=sending,items=bag.map(b=>({name:b.name.slice(0,80),colour:b.colour.slice(0,40),custom:!!b.custom,garment:b.design.g,sizes:b.sizes,each:each(b),design:JSON.stringify(b.design)}));
  const f={no,name:who.name.trim(),phone:who.phone.trim(),area:who.area.trim(),delivery:CONFIG.delivery[who.del][0],deliveryFee:t.del,pieces:t.n,subtotal:t.sub,discount:t.cut,total:t.total,status:'new',items};
- const ids=new Set;bag.forEach(b=>['front','back'].forEach(s=>b.design.sides[s].forEach(l=>l.id&&ids.add(l.id))));
+ const ids=new Set;bag.forEach(b=>['front','back'].forEach(s=>b.design.sides[s].forEach(l=>l.id&&!l.id.startsWith('kladi-')&&ids.add(l.id))));
  const w=[{update:{name:`${DB}/orders/${no}`,fields:val(f).mapValue.fields},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}];
  for(const id of ids)w.push({update:{name:`${DB}/orders/${no}/pictures/${id}`,fields:{data:{stringValue:await shrink(id)}}},currentDocument:{exists:false}});
  const c=new AbortController,x=setTimeout(()=>c.abort(),45000);
@@ -286,10 +288,15 @@ $('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
 $('bBag').onclick=bagSheet;$('bCrew').onclick=crew;
 
 /* ---------- start ---------- */
+// live prices and contacts, set by the owner on the orders page
+const useShop=d=>{KladiDesign.applyShop(d);shown='';ui();if(D)bar()};
+const plain=v=>'stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'booleanValue'in v?v.booleanValue:'arrayValue'in v?(v.arrayValue.values||[]).map(plain):'mapValue'in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,plain(x)])):null;
+const loadShop=()=>fetch(`https://firestore.googleapis.com/v1/${DB}/settings/shop?key=${FB.apiKey}`).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const d=plain({mapValue:{fields:j.fields||{}}});try{localStorage.kladiShop=JSON.stringify(d)}catch(e){}useShop(d)}).catch(()=>{});
 if(CONFIG.logo){const i=new Image;i.alt='Kladi';i.src=CONFIG.logo;$('logo').replaceChildren(i);}
 {const t=CONFIG.ticker.map(x=>`<span>${esc(x)}</span><i>/</i>`).join('');$('tick').innerHTML=t.repeat(8)}
 function redrawAll(){draw();if($('dlg').open)$('sheet').querySelectorAll('canvas').forEach(c=>{const b=bag[c.dataset.i];if(b)picture(c,b.design,b.design.sides.front.length?'front':'back',240)})}
-items.forEach((_,i)=>paintItem(i));save();size();ui();
+try{KladiDesign.applyShop(JSON.parse(localStorage.kladiShop||'null'))}catch(e){}
+items.forEach((_,i)=>paintItem(i));save();size();ui();loadShop();
 new ResizeObserver(size).observe(stage);new ResizeObserver(()=>{if(D&&!$('studio').hidden)fit()}).observe($('cvw'));
 Promise.all(Object.keys(FONTS).map(f=>document.fonts.load(`100px "${f}"`,'KLADI 254').catch(()=>0))).then(()=>{items.forEach((_,i)=>paintItem(i));redrawAll();kick()});
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

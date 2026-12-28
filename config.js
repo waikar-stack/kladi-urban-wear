@@ -1,14 +1,16 @@
 /* ============================================================
    KLADI SETTINGS: this is the only file you need to edit
    ============================================================ */
+// Prices, delivery fees, WhatsApp and till saved on the orders page (orders.html)
+// replace the ones below. These are only the starting values.
 const CONFIG = {
   whatsapp: '',            // your order number, e.g. '254712345678' (no + or spaces)
-  instagram: '',           // your handle without the @
+  instagram: 'kladi_urban_wear',           // your handle without the @
   till: '',                // M-Pesa till number, shown in the bag if filled in
   logo: '',                // e.g. 'logo.png' uploaded next to this file; empty = text logo
   samplePrices: true,      // set to false once the prices below are your real ones
   customFee: 300,          // added per piece when a customer designs their own
-  ticker: ['KLADI URBAN WEAR', 'NAIROBI', 'DESIGN YOUR OWN', 'FORM NI GANI', 'CREWS & BRANDS'],
+  ticker: ['KLADI URBAN WEAR', 'LOOK GOOD! FEEL GOOD!', 'NAIROBI', 'DESIGN YOUR OWN', 'FORM NI GANI', 'CREWS & BRANDS'],
   bulk: [[10, 10], [30, 15], [50, 20]],   // [pieces, % off]
   delivery: [
     ['Pick up in Nairobi', 0],

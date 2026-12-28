@@ -89,7 +89,7 @@ function hanger(k){
   const hook=new THREE.Mesh(new THREE.TubeGeometry(new P(pts),90,3.7,12),chrome);hook.castShadow=true;g.add(hook);
   const tip=new THREE.Mesh(new THREE.SphereGeometry(4.6,14,10),chrome);tip.position.copy(V(474,-106));g.add(tip);
   if(k=='tote'){hook.geometry.dispose();const p2=pts.map(p=>p.clone());p2[0]=V(500,60);p2.unshift(V(518,72),V(526,92),V(514,112),V(494,112),V(482,100));hook.geometry=new THREE.TubeGeometry(new P(p2),110,3.7,12)}
-  else if(k!='hoodie'){const w=new THREE.Shape(),e=k=='tank'?176:172;w.moveTo(0,-(122+dy)+500);w.bezierCurveTo(60,-(124+dy)+500,130,-(152+dy)+500,e,-(172+dy)+500);w.quadraticCurveTo(e+12,-(186+dy)+500,e-6,-(192+dy)+500);w.bezierCurveTo(130,-(174+dy)+500,70,-(152+dy)+500,0,-(152+dy)+500);w.bezierCurveTo(-70,-(152+dy)+500,-130,-(174+dy)+500,-e+6,-(192+dy)+500);w.quadraticCurveTo(-e-12,-(186+dy)+500,-e,-(172+dy)+500);w.bezierCurveTo(-130,-(152+dy)+500,-60,-(124+dy)+500,0,-(122+dy)+500);
+  else if(k!='hoodie'){const w=new THREE.Shape(),e=k=='tank'?176:k=='varsity'?124:172;w.moveTo(0,-(122+dy)+500);w.bezierCurveTo(60,-(124+dy)+500,130,-(152+dy)+500,e,-(172+dy)+500);w.quadraticCurveTo(e+12,-(186+dy)+500,e-6,-(192+dy)+500);w.bezierCurveTo(130,-(174+dy)+500,70,-(152+dy)+500,0,-(152+dy)+500);w.bezierCurveTo(-70,-(152+dy)+500,-130,-(174+dy)+500,-e+6,-(192+dy)+500);w.quadraticCurveTo(-e-12,-(186+dy)+500,-e,-(172+dy)+500);w.bezierCurveTo(-130,-(152+dy)+500,-60,-(124+dy)+500,0,-(122+dy)+500);
     const s=new THREE.ExtrudeGeometry(w,{depth:14,bevelSize:4,bevelThickness:4,bevelSegments:4,curveSegments:20});s.translate(0,-9,-7);const uv=s.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/460+.5,uv.getY(i)/70);
     const m=new THREE.Mesh(s,wood);m.castShadow=m.receiveShadow=true;g.add(m)}
   return g}
@@ -111,11 +111,12 @@ export class Stage{
     this.rail=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,32),chrome);this.rail.rotation.z=Math.PI/2;this.rail.castShadow=true;this.scene.add(this.rail);
     this.items=[...Array(n)].map(()=>{const g=new Garment(paintArt),o=new THREE.Group();o.rotation.order='ZYX';g.root.position.y=-HOOK;o.add(g.root);this.scene.add(o);g.holder=o;return g});
   }
-  size(W,H,depth){this.W=W;this.H=H;if(!this.low)this.r.setPixelRatio(Math.min(devicePixelRatio||1,2));this.r.setSize(W,H,false);const D=H/2/Math.tan(13*Math.PI/180);this.cam.aspect=W/H;this.cam.position.set(0,0,D);this.cam.far=D+3000;this.cam.updateProjectionMatrix();
+  size(W,H,depth){this.W=W;this.H=H;this.r.setPixelRatio(this.low&&!this.resting?this.low:Math.min(devicePixelRatio||1,2));this.r.setSize(W,H,false);const D=H/2/Math.tan(13*Math.PI/180);this.cam.aspect=W/H;this.cam.position.set(0,0,D);this.cam.far=D+3000;this.cam.updateProjectionMatrix();
     this.wall.position.z=-depth;const k=(D+depth)/D*1.05;this.wall.scale.set(W*k,H*k,1);this.wall.material.map.repeat.set(W/900,H/900);
     const L=this.key,R=Math.max(W,H);L.position.set(-.8*R,.5*R,1.0*R);const c=L.shadow.camera,h=Math.hypot(W,H)*.56;c.left=-h;c.right=h;c.top=h;c.bottom=-h;c.near=R*.3;c.far=R*2.6;c.updateProjectionMatrix();L.shadow.normalBias=.8}
+  rest(on){if(!this.low||this.resting==on)return;this.resting=on;this.r.setPixelRatio(on?Math.min(devicePixelRatio||1,2):this.low);this.render()}
   lower(){ // slower phone: fewer pixels and a smaller shadow map
-    const q=this.r.getPixelRatio();if(q<=1)return false;this.r.setPixelRatio(Math.max(1,q*.75));const h=this.key.shadow;h.mapSize.set(1024,1024);h.radius=5;h.blurSamples=8;h.map?.dispose();h.map=null;h.mapPass?.dispose();h.mapPass=null;this.low=true;return true}
+    const q=this.low||this.r.getPixelRatio();if(q<=1)return false;this.r.setPixelRatio(Math.max(1,q*.75));const h=this.key.shadow;h.mapSize.set(1024,1024);h.radius=5;h.blurSamples=8;h.map?.dispose();h.map=null;h.mapPass?.dispose();h.mapPass=null;this.low=Math.max(1,q*.75);return true}
   railAt(y,r,off){this.rail.position.y=this.H/2-y-r+off;this.rail.scale.set(r,this.W*1.3,r);this.rail.visible=off<this.H*.4}
   put(i,x,y,s,ry,rz){const o=this.items[i].holder;o.position.set(x-this.W/2,this.H/2-y,0);o.scale.setScalar(s);o.rotation.set(0,ry,rz);o.visible=x>-700*s&&x<this.W+700*s}
   render(){this.r.render(this.scene,this.cam)}
