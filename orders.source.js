@@ -61,11 +61,11 @@ function design(i){try{const d=JSON.parse(i.design),hex=(v,f)=>/^#[0-9a-f]{6}$/i
  return{g:d.g,body:hex(d.body,'#ffffff'),trim:hex(d.trim,'#ffffff'),worn:!!d.worn,wash:!!d.wash,sides:{front:L(d.sides?.front),back:L(d.sides?.back)}}}catch(e){return null}}
 const got={},ready=i=>!i||i.ok?0:i.decode().then(()=>{i.ok=1}).catch(()=>{});
 const pictures=id=>got[id]||(got[id]=(async()=>{const s=await store.pictures(id);await Promise.all(s.map(d=>{if(d.id.startsWith('kladi-')||!/^data:image\/(png|jpeg|webp);base64,/.test(d.data))return;K.IMGS[d.id]=d.data;return ready(K.imgOf(d.id))}))})().catch(e=>{delete got[id];throw e}));
-const fonts=Promise.all([...Object.keys(K.FONTS).map(f=>document.fonts.load(`100px "${f}"`,'KLADI 254').catch(()=>0)),ready(K.imgOf('kladi-pattern'))]);
+const fonts=Promise.all([...Object.keys(K.FONTS).map(f=>document.fonts.load(`100px "${f}"`,'KLADI 254').catch(()=>0)),...['kladi-pattern','kladi-nairobi','kladi-matatu'].map(x=>ready(K.imgOf(x)))]);
 async function shots(){const id=open,o=orders.find(x=>x.id==id);if(!o)return;try{await fonts;await pictures(id)}catch(e){note('Could not load the uploaded pictures for this order.')}if(open!=id||view!='orders')return;await new Promise(r=>setTimeout(r));
- document.querySelectorAll('.pics').forEach(p=>{const d=design(o.items[p.dataset.n]);if(d)p.querySelectorAll('canvas').forEach(c=>K.picture(c,d,c.dataset.side,480))})}
+ for(const p of document.querySelectorAll('.pics')){const d=design(o.items[p.dataset.n]);if(!d)continue;try{await K.photosFor(d)}catch(e){continue}p.querySelectorAll('canvas').forEach(c=>K.picture(c,d,c.dataset.side,480))}}
 const keep=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
-async function print(o,n){await fonts;await pictures(o.id);const i=o.items[n],d=design(i);if(!d)return note('This design could not be read.');const save=(c,f)=>new Promise(r=>c.toBlob(b=>{keep(b,f);setTimeout(r,500)},'image/png'));
+async function print(o,n){await fonts;await pictures(o.id);const i=o.items[n],d=design(i);if(!d)return note('This design could not be read.');await K.photosFor(d);const save=(c,f)=>new Promise(r=>c.toBlob(b=>{keep(b,f);setTimeout(r,500)},'image/png'));
  for(const s of['front','back']){const nm=`${o.no}-${+n+1}-${i.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`,m=document.createElement('canvas');K.picture(m,d,s,1200,'#c9d6e0');await save(m,`${nm}-${s}.png`);
   if(d.sides[s].length){const a=K.areaOf(d.g,s),z=3000/Math.max(a[2],a[3]),k=document.createElement('canvas');k.width=a[2]*z;k.height=a[3]*z;const y=k.getContext('2d');y.scale(z,z);y.translate(-a[0],-a[1]);K.artwork(y,d,s,z);await save(k,`${nm}-print-${s}.png`)}}}
 

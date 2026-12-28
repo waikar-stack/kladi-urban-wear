@@ -5,119 +5,94 @@ const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>({
 const low=s=>String(s).toLowerCase().replace('egyptian','Egyptian');
 const ksh=n=>'KSh '+Math.round(n).toLocaleString('en-KE'), clone=o=>JSON.parse(JSON.stringify(o));
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {Stage,offset}=KladiGL,LW=1000;    // garments are drawn on a 1000-unit pattern
+const {offset,FRAME}=KladiGL,LW=1000;    // garments are drawn on a 1000-unit pattern
 const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.opacity=0,2200)};
 
-const {ART,FONTS,IMGS,imgOf,box,areaOf,svgArt,artwork,paintArt,getShot,picture}=KladiDesign;
-KladiDesign.onImage=()=>{redrawAll();DROP.forEach((d,i)=>[...d.front,...d.back].some(l=>l.t=='img')&&paintItem(i));kick()};
+const {ART,FONTS,IMGS,imgOf,box,areaOf,svgArt,artwork,getShot,picture,photosFor}=KladiDesign;
+KladiDesign.onImage=()=>later();
 /* ---------- the drop ---------- */
 const T=(text,font,s,x,y,x2={})=>({t:'text',text,font,s,x,y,r:0,c:'@1',c2:'@2',...x2}), K=(k,s,x,y,x2={})=>({t:'art',k,s,x,y,r:0,c:'@1',c2:'@0',...x2});
 // colourway: [name, cloth, trim, main ink, second ink]
 const DROP=[
- {g:'tee',name:'Nai Robi Tee',worn:1,ways:[['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#a9bccb'],['Black','#1d1e22','#1d1e22','#f4f4f2','#6b8ba4'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1034a6']],
-  front:[T('NAI\nROBI.','Archivo Black',1.18,500,385),K('mark',.34,500,545)],back:[K('logo',1.25,500,360),T('1.2921° S   36.8219° E','Michroma',.2,500,530)]},
- {g:'hoodie',name:'Eastlando Hoodie',ways:[['Bone','#e9e2d3','#e9e2d3','#1034a6','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#1034a6'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
-  front:[T('Eastlando','Pirata One',.92,500,455)],back:[T('Eastlando','Pirata One',1.12,500,320),T('BURUBURU\nUMOJA\nDONHOLM\nKAYOLE\nJERICHO','Anton',.72,500,560)]},
- {g:'tee',name:'Kladi Pattern Tee',ways:[['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#e3210b'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
-  front:[{t:'img',id:'kladi-pattern',ar:1400/556,s:.74,x:500,y:400,r:0}],back:[K('mark',.6,500,270),T('LOOK GOOD!\nFEEL GOOD!','Anton',.5,500,400)]},
+ {g:'tee',name:'Nairobi Sunrise Tee',ways:[['Bone','#e9e2d3','#e9e2d3','#0b1433','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#f4f4f2'],['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b']],
+  front:[T('NAIROBI','Michroma',.62,500,300),T('GREEN CITY IN THE SUN','Michroma',.135,500,343),{t:'img',id:'kladi-nairobi',ar:0.9615,s:1.83,x:500,y:552,r:0}],back:[K('mark',.5,500,290)]},
  {g:'varsity',name:'254 Varsity Jacket',ways:[['Egyptian and stone blue','#1034a6','#6b8ba4','#f4f4f2','#e3210b'],['Scarlet and bone','#e3210b','#e9e2d3','#e9e2d3','#1034a6'],['Black and stone blue','#1d1e22','#6b8ba4','#f4f4f2','#e3210b']],
   front:[K('mark',.72,392,375,{c:'@1'}),T('254','Graduate',.55,612,360)],back:[K('logo',1.75,500,410),T('NAIROBI','Graduate',.62,500,655)]},
+ {g:'tee',name:'Mathree Tee',ways:[['White','#f4f4f2','#f4f4f2','#0b1433','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#0b1433'],['Bone','#e9e2d3','#e9e2d3','#0b1433','#e3210b']],
+  front:[{t:'img',id:'kladi-matatu',ar:1.1111,s:1.78,x:500,y:470,r:0},T('MATHREE CULTURE','Anton',.52,500,690),T('KLADI URBAN WEAR, NAIROBI','Michroma',.12,500,732)],back:[T('SHUKISHA\nHAPO','Archivo Black',.6,500,330)]},
+ {g:'hoodie',name:'Eastlando Hoodie',ways:[['Bone','#e9e2d3','#e9e2d3','#1034a6','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#1034a6'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
+  front:[T('Eastlando','Pirata One',.9,500,552)],back:[T('Eastlando','Pirata One',1.12,500,320),T('BURUBURU\nUMOJA\nDONHOLM\nKAYOLE\nJERICHO','Anton',.72,500,560)]},
  {g:'jersey',name:'Kladi FC Jersey',ways:[['Scarlet and Egyptian blue','#e3210b','#1034a6','#f4f4f2','#1034a6'],['Egyptian blue and scarlet','#1034a6','#e3210b','#f4f4f2','#e3210b'],['Stone blue and white','#6b8ba4','#f4f4f2','#1034a6','#f4f4f2']],
   front:[T('KLADI','Archivo Black',.82,500,470),K('mark',.4,592,335),T('07','Graduate',.5,408,335)],back:[T('MTAANI','Archivo Black',.55,500,265),T('07','Graduate',2.5,500,485)]},
+ {g:'tee',name:'Kladi Pattern Tee',ways:[['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#e3210b'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
+  front:[{t:'img',id:'kladi-pattern',ar:1400/556,s:.74,x:500,y:400,r:0}],back:[K('mark',.6,500,270),T('LOOK GOOD!\nFEEL GOOD!','Anton',.5,500,400)]},
+ {g:'hoodie',name:'Never Sleeps Hoodie',ways:[['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#ff5a45'],['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#0b1433','#e3210b']],
+  front:[K('logo',.52,592,425)],back:[T('NAI\nNEVER\nSLEEPS','Archivo Black',.93,500,430),K('sparkle',.55,640,650,{c:'@2'}),T('KLADI NIGHT SHIFT','Michroma',.19,440,650)]},
  {g:'tank',name:'Shamba la Mawe Tank',worn:1,wash:1,ways:[['Washed stone blue','#6b8ba4','#6b8ba4','#0b1433','#f4f4f2'],['Washed black','#26272b','#26272b','#f0eee8','#e3210b'],['Washed scarlet','#c93a28','#c93a28','#f7f0e2','#0b1433']],
   front:[T('Shamba\nla Mawe','Rubik Spray Paint',.78,500,500),K('wire',1.55,500,650)],back:[K('globe',1.5,500,470),T('NAIROBI','Michroma',.42,500,680)]},
- {g:'tee',name:'Mathree Tee',ways:[['White','#f4f4f2','#f4f4f2','#1034a6','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#ff5a45'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#1034a6']],
-  front:[T('CBD\nWESTY\nRONGAI\nUMOJA','Anton',.78,455,420),T('BEBA BEBA','Archivo Black',.3,622,420,{c:'@2',r:-Math.PI/2}),T('MATHREE CULTURE','Michroma',.17,455,620)],back:[K('matatu',1.7,500,400,{c:'@1',c2:'@0'}),T('SHUKISHA HAPO','Anton',.6,500,600,{c:'@2'})]},
- {g:'hoodie',name:'Never Sleeps Hoodie',ways:[['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#ff5a45'],['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#0b1433','#e3210b']],
-  front:[K('logo',1.12,500,460)],back:[T('NAI\nNEVER\nSLEEPS','Archivo Black',.93,500,430),K('sparkle',.55,640,650,{c:'@2'}),T('KLADI NIGHT SHIFT','Michroma',.19,440,650)]},
+ {g:'tee',name:'Nai Robi Tee',worn:1,ways:[['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#a9bccb'],['Black','#1d1e22','#1d1e22','#f4f4f2','#6b8ba4'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1034a6']],
+  front:[T('NAI\nROBI.','Archivo Black',1.18,500,385),K('mark',.34,500,545)],back:[K('logo',1.25,500,360),T('1.2921° S   36.8219° E','Michroma',.2,500,530)]},
  {g:'tote',name:'Soko Tote',ways:[['Canvas','#e2d5b8','#e2d5b8','#1034a6','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#ff5a45'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#f4f4f2']],
   front:[T('Soko','Pirata One',1.9,500,545),K('barcode',.95,500,725)],back:[K('stamp',2,500,610,{c:'@2'})]}
 ];
 const N=DROP.length;DROP.forEach(d=>d.way=0);
 const designOf=d=>{const w=d.ways[d.way],m={'@0':w[1],'@1':w[3],'@2':w[4]},f=a=>a.map(l=>({...l,c:m[l.c]||l.c,c2:m[l.c2]||l.c2}));return{g:d.g,body:w[1],trim:w[2],worn:d.worn,wash:d.wash,sides:{front:f(d.front),back:f(d.back)}}};
 
-/* ---------- rail ---------- */
-const stage=$('stage'),RES=innerWidth<700?1024:2048;
-let gl;try{gl=new Stage($('gl'),N,paintArt)}catch(e){$('cap').innerHTML='<h1>This phone cannot show the 3D rail</h1><p>Try opening the link in Chrome or Safari, and update your browser if you can.</p>';throw e}
-const items=DROP.map((d,i)=>({x:innerWidth*1.35+i*90,y:0,s:.6,r:76,z:0,vz:0}));
-const paintItem=(i,res=focus==i?2048:RES)=>gl.items[i].set(designOf(DROP[i]),res);
-let pos=4,focus=-1,back=false,W=0,H=0,BW=0,BH=0;
+/* ---------- the rack: swipe through, one piece at a time ---------- */
+const stage=$('stage'),rack=$('rack'),HD=54;
+// the last hanger is an empty tee: design your own
+const BLANK={g:'tee',body:'#f4f4f2',trim:'#f4f4f2',sides:{front:[],back:[]}};
+const invite={...BLANK,sides:{front:[{t:'text',text:'YOUR\nDESIGN\nHERE',font:'Anton',s:1.02,x:500,y:470,r:0,c:'#b9c6d1',c2:'#b9c6d1'}],back:[]}};
+const M=N+1,slides=[...Array(M)].map((_,i)=>{const el=document.createElement('button');el.className='slide';el.tabIndex=-1;el.setAttribute('aria-label',i<N?DROP[i].name:'Design your own');el.innerHTML='<span class="hung"><img class="shade" alt="" draggable="false"><canvas></canvas></span>';rack.append(el);return{el,h:el.firstChild,sh:el.querySelector('img'),cv:el.querySelector('canvas'),back:false,key:''}});
+const look=i=>i<N?designOf(DROP[i]):invite;
+let cur=0,W=0,H=0,GW=0,GH=0;
 function size(){
- W=stage.clientWidth;H=stage.clientHeight;const land=W>H;
- BH=Math.min(H*(land?.72:.68),H-HD-190,W*(land?.5:.9)*1.05);BW=BH/1.05;
- gl.size(W,H,Math.max(70,railW()*.42));$('gl').style.cssText='';
- place();kick();
+ const w=stage.clientWidth,h=stage.clientHeight;if(w==W&&h==H)return;W=w;H=h;
+ const room=H-HD-(W<700?172:176);GW=Math.min(room*FRAME.w/FRAME.h,W<700?W*1.02:760);GH=GW*FRAME.h/FRAME.w;const step=GW*(W<700?.82:.93),lead=Math.max(0,room-GH)*.42;
+ rack.style.paddingTop=HD+lead+'px';rack.style.setProperty('--gw',GW+'px');rack.style.setProperty('--gh',GH+'px');rack.style.setProperty('--sw',step+'px');rack.style.setProperty('--pad',(W-step)/2+'px');
+ $('pole').style.top=HD+lead+GH*(19/FRAME.h)+'px';$('cap').style.top=HD+lead+GH+4+'px';
+ rack.scrollLeft=slides[cur].el.offsetLeft-(W-slides[cur].el.offsetWidth)/2;slides.forEach(s=>s.key='');paintAll();motion();
 }
-const HD=54,railY=()=>HD+(H-HD)*(W>H?.06:.09);
-const railW=()=>Math.min(W>H?BW*.9:W*.72,BW*.9,H*.56);
-const face=()=>Math.round(pos);
-function targets(){
- const w=railW(),span=Math.min(W-28,W>H?Math.max(W*.62,w+N*52):W),thin=Math.min((span-w*.92)/(N-1),64),ws=items.map((_,i)=>{const k=Math.max(0,1-Math.abs(i-pos));return thin+(w*.92-thin)*k});
- let x=(W-ws.reduce((a,b)=>a+b))/2;
- items.forEach((a,i)=>{
-  const d=Math.abs(i-pos),k=Math.max(0,1-d);const cx=x+ws[i]/2;x+=ws[i];
-  if(focus<0){a.tx=cx;a.ty=railY()-2;a.ts=w/BW;a.tr=(66+(i*37%9))*(1-k)*(i<=pos||k>0?1:1);}
-  else if(i==focus){a.tx=W/2;a.ty=HD+4;a.ts=1;a.tr=back?180:0;}
-  else{a.tx=W/2+Math.sign(i-focus)*(W*.5+BW*.62+Math.abs(i-focus)*40);a.ty=H*.05;a.ts=.8;a.tr=70}
- });
-}
-let raf=0,last=0,railOff=0,slow=0;
-function tick(t){
- if(last&&t-last>42&&t-last<400){if(++slow>10){slow=0;gl.lower()}}else slow=Math.max(0,slow-1);const dt=Math.min(.04,(t-last)/1000||.016);last=t;const e=still?1:1-Math.exp(-dt*9);let mv=0;targets();
- for(const a of items){
-  const ox=a.x;for(const[p,q]of[['x','tx'],['y','ty'],['s','ts'],['r','tr']]){const D=a[q]-a[p];a[p]+=D*e;mv=Math.max(mv,Math.abs(D)*(p=='s'?200:1))}
-  if(!still){const v=(a.x-ox)/dt;a.vz+=(-a.z*70-a.vz*5+Math.max(-1500,Math.min(1500,v))*.12)*dt;a.z+=a.vz*dt;mv=Math.max(mv,Math.abs(a.vz),Math.abs(a.z)*4)}
-  gl.put(items.indexOf(a),a.x,a.y,a.s*BW/LW,a.r*Math.PI/180,-a.z*Math.PI/180);
- }
- const want=focus<0?0:H*.6;railOff+=(want-railOff)*e;mv=Math.max(mv,Math.abs(want-railOff));gl.railAt(railY(),Math.max(3,Math.min(6,W/170)),railOff);gl.render();
- raf=mv>.15?requestAnimationFrame(tick):0;if(!raf)gl.rest(true);
-}
-const kick=()=>{if(!raf){gl.rest(false);last=performance.now();raf=requestAnimationFrame(tick)}};
-function place(){
- const cap=$('cap');
- cap.style.top=(focus<0?railY()+railW()*1.05+(W>H?16:24):HD+BH*.99+16)+'px';
- const tg=$('tags');tg.style.left=Math.min(W-134,W/2+BW*.27)+'px';tg.style.top=HD+'px';
-}
+function paint(i){const s=slides[i],d=look(i),side=s.back?'back':'front',G=getShot();if(!GW)return;const q=Math.min(devicePixelRatio||1,2.2),w=Math.round(Math.min(GW*q,1144)),h=Math.round(w*FRAME.h/FRAME.w);
+ if(!G.has(d.g,side)){G.ready(d.g,side).catch(()=>{setTimeout(()=>paint(i),4000)});return}
+ const key=[i<N?DROP[i].way:0,side,w,artStamp].join();if(s.key==key)return;s.key=key;
+ const z=w/FRAME.w;s.cv.width=w;s.cv.height=h;s.cv.getContext('2d').drawImage(G.draw(d,side,w,h,{s:z,x:-FRAME.x*z,y:-FRAME.y*z},0,true),0,0);
+ const src=`photos/${d.g}-${s.back?'b':'f'}-w.webp`;if(!s.sh.src.endsWith(src))s.sh.src=src;s.el.classList.add('in')}
+// nearest pieces first, so the first screen shows quickly on mobile data
+let artStamp=0,q0=0;const paintAll=()=>{clearTimeout(q0);const o=slides.map((_,i)=>i).sort((a,b)=>Math.abs(a-cur)-Math.abs(b-cur)).filter(i=>Math.abs(i-cur)<(W<700?3:4));const next=()=>{const i=o.shift();if(i===undefined)return;paint(i);q0=setTimeout(next,16)};next()};
+let lt=0;const later=()=>{artStamp++;clearTimeout(lt);lt=setTimeout(()=>{paintAll();redrawAll()},30)};
+// gentle swing while the rack moves
+let lastX=0,ang=0,vel=0,mf=0;
+function motion(){if(!mf)mf=requestAnimationFrame(frame)}
+function frame(){mf=0;const x=rack.scrollLeft,dx=x-lastX;lastX=x;if(!still){vel+=(-ang*.055-vel*.13)+Math.max(-40,Math.min(40,dx))*.010;ang+=vel}
+ const mid=x+W/2;let best=0,bd=1e9;slides.forEach((s,i)=>{const c=s.el.offsetLeft+s.el.offsetWidth/2,t=(c-mid)/s.el.offsetWidth,a=Math.min(1,Math.abs(t));if(Math.abs(c-mid)<bd){bd=Math.abs(c-mid);best=i}if(Math.abs(t)<4)s.h.style.transform=`rotate(${(ang*(1+(i%3)*.18)).toFixed(3)}deg) scale(${(1-a*.1).toFixed(4)})`;s.el.style.zIndex=20-Math.round(Math.abs(t)*2)});
+ if(best!=cur){const o=slides[cur];cur=best;if(o.back){o.back=false}ui();paintAll()}
+ if(Math.abs(dx)>.2||Math.abs(vel)>.004||Math.abs(ang)>.02)motion()}
+rack.addEventListener('scroll',motion,{passive:true});
+const to=(i,smooth=true)=>{i=Math.max(0,Math.min(M-1,i));const e=slides[i].el;rack.scrollTo({left:e.offsetLeft-(W-e.offsetWidth)/2,behavior:smooth&&!still?'smooth':'auto'})};
+function flip(){const s=slides[cur],i=cur;if(i>=N)return;const G=getShot(),side=s.back?'front':'back';const run=()=>{if(cur!=i)return;s.cv.style.transition='transform .16s ease-in';s.cv.style.transform='scaleX(.02)';setTimeout(()=>{s.back=!s.back;paint(i);ui();s.cv.style.transition='transform .2s ease-out';s.cv.style.transform=''},still?0:160)};G.has(DROP[i].g,side)?run():G.ready(DROP[i].g,side).then(run,()=>toast('Could not load the photo. Check your connection.'))}
 let shown='';
 function ui(){
- const i=focus<0?face():focus,d=DROP[i],key=[focus,i,d.way,back].join();if(key==shown)return;shown=key;
- $('prev').hidden=$('next').hidden=focus<0;$('tags').hidden=focus<0;
- const p=ksh(CONFIG.garments[d.g].price);
- $('cap').innerHTML=focus<0?`<h1>${esc(d.name)}</h1><p>${p}, in ${d.ways.length} colours</p><div class="row"><button class="btn" data-a="open">See this piece</button><button class="btn w" data-a="blank">Design your own</button></div>`
-  :`<h1>${esc(d.name)}</h1><div class="row"><div class="pill"><button data-a="front" aria-pressed="${!back}">Front</button><button data-a="back" aria-pressed="${back}">Back</button></div><button data-a="close" style="font-weight:700;text-decoration:underline;text-underline-offset:4px">Back to rail</button></div><div class="row"><button class="btn" data-a="buy">${p}, pick size</button><button class="btn w" data-a="custom">Customise</button></div>`;
- $('tags').innerHTML=d.ways.map((w,n)=>`<button class="tag" style="--c:${w[1]}" data-w="${n}" aria-pressed="${n==d.way}" aria-label="${esc(w[0])}"><i></i></button>`).join('');
- place();
+ const own=cur>=N,d=DROP[cur],s=slides[cur],key=[cur,d?.way,s.back,d&&CONFIG.garments[d.g].price].join();if(key==shown)return;shown=key;$('prev').disabled=cur==0;$('next').disabled=cur==M-1;
+ $('cap').innerHTML=own?`<h1>Design your own</h1><p>Your words, your logo, any piece, any colour.</p><div class="row"><button class="btn" data-a="blank">Start designing</button></div>`
+  :`<h1>${esc(d.name)}</h1><p class="sub"><b>${ksh(CONFIG.garments[d.g].price)}</b><span class="dots">${d.ways.map((w,n)=>`<button data-w="${n}" aria-pressed="${n==d.way}" aria-label="${esc(w[0])}"><i style="background:linear-gradient(135deg,${w[1]} 50%,${w[2]} 50%)"></i></button>`).join('')}</span></p><div class="row"><button class="btn" data-a="buy">Pick your size</button><button class="btn w" data-a="custom">Customise</button><button class="btn o" data-a="flip">${s.back?'See front':'See back'}</button></div><p class="n">${cur+1} of ${M}</p>`;
 }
-const go=()=>{ui();kick()};
-const setPos=p=>{pos=Math.max(0,Math.min(N-1,p));go()};
-const open_=i=>{const was=focus;focus=i;pos=i;back=false;if(RES<2048){if(was>=0&&was!=i)paintItem(was,RES);paintItem(i)}place();go()}, close_=()=>{focus=-1;back=false;place();go()};
-const step=n=>{const i=((focus<0?face():focus)+n+N)%N;focus<0?setPos(i):open_(i)};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('tags').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;DROP[focus].way=+b.dataset.w;paintItem(focus);items[focus].vz+=40;go()};
-$('cap').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a,i=focus<0?face():focus,d=DROP[i];if(!a)return;
- if(a=='open')open_(i);if(a=='close')close_();if(a=='front'||a=='back'){back=a=='back';go()}
- if(a=='blank')studio({g:'tee',body:'#f4f4f2',trim:'#f4f4f2',sides:{front:[],back:[]}},'My design');
+$('prev').onclick=()=>to(cur-1);$('next').onclick=()=>to(cur+1);
+$('cap').onclick=e=>{const b=e.target.closest('button'),a=b?.dataset.a,d=DROP[cur];if(!b)return;
+ if(b.dataset.w){d.way=+b.dataset.w;paint(cur);ui()}
+ if(a=='flip')flip();
+ if(a=='blank')studio(BLANK,'My design');
  if(a=='custom')studio(designOf(d),'My '+d.name);
  if(a=='buy')sizes({name:d.name,colour:d.ways[d.way][0],design:designOf(d),custom:false})};
-let pd=null;const ctl=e=>e.target.closest('button');
-const near=x=>{let b=0,m=1e9;items.forEach((a,i)=>{const D=Math.abs((a.tx??a.x)-x);if(D<m){m=D;b=i}});return b};
-const lx=e=>e.clientX-stage.getBoundingClientRect().left;
-stage.addEventListener('pointerdown',e=>{if(ctl(e))return;pd={x:e.clientX,y:e.clientY,p:pos,f:face(),m:0}});
-stage.addEventListener('pointermove',e=>{
- if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8)pd.m=1;
- if(focus>=0||ctl(e))return;
- if(e.pointerType=='mouse'){const y=e.clientY-stage.getBoundingClientRect().top;if(y<railY()+railW()*1.05&&!pd)setPos(near(lx(e)))}
- else if(pd&&pd.m)setPos(pd.p+(e.clientX-pd.x)/(W*.62)*(N-1));
-});
-addEventListener('pointerup',e=>{if(!pd)return;const q=pd;pd=null;const dx=e.clientX-q.x;
- if(focus>=0){if(q.m&&Math.abs(dx)>40)step(dx<0?1:-1);else if(!q.m&&Math.abs(lx(e)-W/2)<BW*.4){back=!back;go()}return}
- if(q.m)return setPos(face());
- if(e.clientY-stage.getBoundingClientRect().top>railY()+railW()*1.05)return;
- const n=near(lx(e));n==q.f?open_(n):setPos(n)});
-addEventListener('pointercancel',()=>{if(pd){pd=null;if(focus<0)setPos(face())}});
-addEventListener('keydown',e=>{if($('dlg').open||!$('studio').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
- if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1);if(e.key=='Escape'&&focus>=0)close_();if(e.key=='Enter'&&focus<0&&e.target==document.body)open_(face())});
+// a tap on the piece in front turns it round, a tap on a neighbour brings it forward
+let drag=null;rack.addEventListener('click',e=>{const i=slides.findIndex(s=>s.el.contains(e.target));if(i<0||drag?.moved)return;i!=cur?to(i):i<N?flip():studio(BLANK,'My design')});
+// mouse users can drag the rack or use the wheel
+rack.addEventListener('pointerdown',e=>{drag=e.pointerType=='mouse'&&e.button==0?{x:e.clientX,s:rack.scrollLeft,on:1}:null});
+addEventListener('pointermove',e=>{if(!drag?.on)return;const d=e.clientX-drag.x;if(Math.abs(d)>6){drag.moved=true;rack.style.scrollSnapType='none';rack.scrollLeft=drag.s-d}});
+addEventListener('pointerup',e=>{if(!drag?.on)return;drag.on=0;if(drag.moved){const d=e.clientX-drag.x;to(Math.abs(d)>50&&cur==slides.findIndex(s=>Math.abs(s.el.offsetLeft-(W-s.el.offsetWidth)/2-drag.s)<4)?cur-Math.sign(d):cur);setTimeout(()=>{rack.style.scrollSnapType='';drag=null},420)}});
+let wl=0;stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();if(Date.now()-wl<380||Math.abs(e.deltaY)<8)return;wl=Date.now();to(cur+Math.sign(e.deltaY))},{passive:false});
+addEventListener('keydown',e=>{if($('dlg').open||!$('studio').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowLeft'){e.preventDefault();to(cur-1)}if(e.key=='ArrowRight'){e.preventDefault();to(cur+1)}});
 
 /* ---------- studio ---------- */
 const CL=['#1034a6','#6b8ba4','#e3210b','#f4f4f2','#e9e2d3','#1d1e22','#8b8e95','#1a2550','#a9bccb','#5c1029','#e8641b','#f7c916','#0c6b38','#f3a6c8'];
@@ -134,7 +109,7 @@ const bar=()=>{$('undo').disabled=hi<1;$('redo').disabled=hi>=hist.length-1;$('s
 function fit(){const r=$('cvw').getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2);cv.width=r.width*q;cv.height=r.height*q;
  const h=r.height-58,s=Math.min(r.width/900,h/900);V={s,x:(r.width-LW*s)/2,y:4+(h-900*s)/2-(D.g=='tote'?100:D.g=='hoodie'?10:60)*s,q};draw()}
 let dq=0;const draw=()=>{if(!dq)dq=requestAnimationFrame(()=>{dq=0;if(!D||$('studio').hidden)return;const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
- c.setTransform(V.s*V.q,0,0,V.s*V.q,V.x*V.q,V.y*V.q);c.setTransform(1,0,0,1,0,0);c.drawImage(getShot().draw(D,sd,cv.width,cv.height,{s:V.s*V.q,x:V.x*V.q,y:V.y*V.q}),0,0);c.setTransform(V.s*V.q,0,0,V.s*V.q,V.x*V.q,V.y*V.q);
+ c.setTransform(1,0,0,1,0,0);c.drawImage(getShot().draw(D,sd,cv.width,cv.height,{s:V.s*V.q,x:V.x*V.q,y:V.y*V.q},0,true),0,0);c.setTransform(V.s*V.q,0,0,V.s*V.q,V.x*V.q,V.y*V.q);
  const a=areaOf(D.g,sd),u=1/V.s;c.setLineDash([8*u,7*u]);c.lineWidth=1.6*u;c.strokeStyle=lum(D.body)>.5?'rgba(18,19,23,.5)':'rgba(255,255,255,.55)';{c.beginPath();const e=(x,y)=>{const f=offset(D.g,sd=='back',x,y);c.lineTo(x+f[0],y+f[1])};for(let i=0;i<=8;i++)e(a[0]+a[2]*i/8,a[1]);for(let i=1;i<=8;i++)e(a[0]+a[2],a[1]+a[3]*i/8);for(let i=7;i>=0;i--)e(a[0]+a[2]*i/8,a[1]+a[3]);for(let i=7;i>0;i--)e(a[0],a[1]+a[3]*i/8);c.closePath();c.stroke()}c.setLineDash([]);
  const l=L()[sel];if(l){const[w,h]=box(l),x=w*l.s/2+8*u,y=h*l.s/2+8*u;const f=offset(D.g,sd=='back',l.x,l.y);c.save();c.translate(l.x+f[0],l.y+f[1]);c.rotate(l.r);c.lineWidth=2.2*u;c.strokeStyle='#1034a6';c.strokeRect(-x,-y,2*x,2*y);c.beginPath();c.arc(x,y,13*u,0,7);c.fillStyle='#1034a6';c.fill();c.strokeStyle='#fff';c.stroke();c.beginPath();c.arc(x,y,5*u,.6,5.4);c.stroke();c.restore()}
 })};
@@ -262,7 +237,7 @@ async function placeOrder(btn){
 }
 const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 async function pictures(){
- const fs=[];for(const[i,b]of bag.entries()){
+ const fs=[];for(const b of bag)await photosFor(b.design);for(const[i,b]of bag.entries()){
   const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');x.fillStyle='#c9d6e0';x.fillRect(0,0,1600,1000);
   for(const[n,s]of['front','back'].entries()){const k=document.createElement('canvas');picture(k,b.design,s,820);x.drawImage(k,n*800-10,20)}
   const nm=`kladi-${i+1}-${b.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`;fs.push(new File([await blob(c)],nm+'.png',{type:'image/png'}));
@@ -297,8 +272,8 @@ if(CONFIG.logo){const i=new Image;i.alt='Kladi';i.src=CONFIG.logo;$('logo').repl
 {const t=CONFIG.ticker.map(x=>`<span>${esc(x)}</span><i>/</i>`).join('');$('tick').innerHTML=t.repeat(8)}
 function redrawAll(){draw();if($('dlg').open)$('sheet').querySelectorAll('canvas').forEach(c=>{const b=bag[c.dataset.i];if(b)picture(c,b.design,b.design.sides.front.length?'front':'back',240)})}
 try{KladiDesign.applyShop(JSON.parse(localStorage.kladiShop||'null'))}catch(e){}
-items.forEach((_,i)=>paintItem(i));save();size();ui();loadShop();
+save();size();ui();loadShop();
 new ResizeObserver(size).observe(stage);new ResizeObserver(()=>{if(D&&!$('studio').hidden)fit()}).observe($('cvw'));
-Promise.all(Object.keys(FONTS).map(f=>document.fonts.load(`100px "${f}"`,'KLADI 254').catch(()=>0))).then(()=>{items.forEach((_,i)=>paintItem(i));redrawAll();kick()});
+Promise.all(Object.keys(FONTS).map(f=>document.fonts.load(`100px "${f}"`,'KLADI 254').catch(()=>0))).then(later);
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
