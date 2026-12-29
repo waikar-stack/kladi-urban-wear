@@ -10,7 +10,7 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.opacity=0,2200)};
 
 const {ART,FONTS,IMGS,imgOf,box,areaOf,svgArt,artwork,getShot,picture,photosFor}=KladiDesign;
-KladiDesign.onImage=()=>later();
+KladiDesign.onImage=k=>k?arrived():later();   // k is set when a garment photo arrived, otherwise it is a print
 /* ---------- the drop ---------- */
 const T=(text,font,s,x,y,x2={})=>({t:'text',text,font,s,x,y,r:0,c:'@1',c2:'@2',...x2}), K=(k,s,x,y,x2={})=>({t:'art',k,s,x,y,r:0,c:'@1',c2:'@0',...x2});
 // colourway: [name, cloth, trim, main ink, second ink]
@@ -70,6 +70,7 @@ function work(){qt=0;const near=[...items].sort((a,b)=>Math.abs(a.i-cur)-Math.ab
  for(const o of items)if(Math.abs(o.i-cur)>2)for(const v in o.pic)if(v!='y68')delete o.pic[v]; // keep memory low on small phones
  for(const[i,v]of jobs)if(items[i].pic[v]?.art!==art&&make(i,v)){qt=setTimeout(work,drag?.on||busy?34:8);return}}
 let lt=0;const later=()=>{art++;clearTimeout(lt);lt=setTimeout(()=>{queue();redrawAll()},30)};
+let rt=0;const arrived=()=>{clearTimeout(rt);rt=setTimeout(()=>{queue();redrawAll()},30)};
 /* drawing */
 const wide=a=>Math.cos(a*Math.PI/180)+.16*Math.sin(a*Math.PI/180),ease=t=>t*t*(3-2*t);
 function hangOne(c,o,X,yaw,S,alpha,ang,shade){
