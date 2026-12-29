@@ -25,7 +25,7 @@ void main(){
 const hex=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2));
 const code=side=>side=='back'?'b':side[0]=='y'?side:'f'; // 'y34' is the front turned 34 degrees on the rail
 // every view of a garment is one file in packs/: a small index followed by its layers
-const packs={},pack=n=>packs[n]||(packs[n]=fetch(`packs/${n}.pack?v=8`).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>{const k=new DataView(b).getUint32(0,true);return{b,o:4+k,ix:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k)))}}).catch(e=>{delete packs[n];throw e}));
+const packs={},pack=n=>packs[n]||(packs[n]=fetch(`packs/${n}.pack?v=9`).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>{const k=new DataView(b).getUint32(0,true);return{b,o:4+k,ix:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k)))}}).catch(e=>{delete packs[n];throw e}));
 const layer=(k,v,x)=>pack(k+'-'+(v=='y68'?'side':v[0]=='y'?'turn':v)).then(({b,o,ix})=>new Promise((ok,no)=>{const[a,n]=ix[v+'-'+x],u=URL.createObjectURL(new Blob([new Uint8Array(b,o+a,n)],{type:'image/webp'})),i=new Image;i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u}));
 class Shot{
  constructor(tools){this.t=tools;this.c=document.createElement('canvas');this.sets={};this.onload=()=>{};this.init();

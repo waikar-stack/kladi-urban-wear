@@ -6,7 +6,7 @@ const api={onImage(){}};
 const P=s=>new Path2D(s);
 /* ---------- printing onto the pattern ---------- */
 const AREA={ // printable box [x, y, width, height], front then back
- tee:[[300,250,400,520],[295,215,410,560]],jersey:[[320,290,360,480],[310,200,380,600]],tank:[[325,340,350,450],[315,265,370,520]],
+ tee:[[308,262,384,520],[308,200,384,580]],jersey:[[325,268,350,500],[320,200,360,580]],tank:[[325,340,350,450],[315,265,370,520]],
  hoodie:[[335,345,330,254],[300,260,400,480]],varsity:[[285,235,430,480],[300,215,400,530]],tote:[[285,400,430,400]]};
 const noise=(()=>{let c;return()=>{if(c)return c;c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;
  for(let i=0;i<2600;i++){x.fillStyle=`rgba(0,0,0,${.25+r()*.75})`;const a=r()*512,b=r()*512,k=r()*r()*3.4+.4;x.beginPath();x.ellipse(a,b,k*(1+r()*2),k,r()*3,0,7);x.fill()}

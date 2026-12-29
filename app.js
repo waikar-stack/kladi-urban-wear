@@ -16,7 +16,7 @@ const T=(text,font,s,x,y,x2={})=>({t:'text',text,font,s,x,y,r:0,c:'@1',c2:'@2',.
 // colourway: [name, cloth, trim, main ink, second ink]
 const DROP=[
  {g:'tee',name:'Nairobi Sunrise Tee',ways:[['Bone','#e9e2d3','#e9e2d3','#0b1433','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#f4f4f2'],['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b']],
-  front:[T('NAIROBI','Michroma',.62,500,300),T('GREEN CITY IN THE SUN','Michroma',.135,500,343),{t:'img',id:'kladi-nairobi',ar:0.9615,s:1.83,x:500,y:552,r:0}],back:[K('mark',.5,500,290)]},
+  front:[T('NAIROBI','Michroma',.56,500,322),T('GREEN CITY IN THE SUN','Michroma',.125,500,361),{t:'img',id:'kladi-nairobi',ar:0.9615,s:1.68,x:500,y:558,r:0}],back:[K('mark',.5,500,290)]},
  {g:'varsity',name:'254 Varsity Jacket',ways:[['Egyptian and stone blue','#1034a6','#6b8ba4','#f4f4f2','#e3210b'],['Scarlet and bone','#e3210b','#e9e2d3','#e9e2d3','#1034a6'],['Black and stone blue','#1d1e22','#6b8ba4','#f4f4f2','#e3210b']],
   front:[K('mark',.72,392,375,{c:'@1'}),T('254','Graduate',.55,612,360)],back:[K('logo',1.75,500,410),T('NAIROBI','Graduate',.62,500,655)]},
  {g:'tee',name:'Mathree Tee',ways:[['White','#f4f4f2','#f4f4f2','#0b1433','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#0b1433'],['Bone','#e9e2d3','#e9e2d3','#0b1433','#e3210b']],
