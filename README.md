@@ -7,7 +7,7 @@ A clothes rack you swipe through, and a design studio. Plain files, no build ste
 - `pattern.webp`: the Kladi pattern print.
 - `design.js`: printing and artwork, shared by the shop and the orders page.
 - `app.js`: the app itself. The pieces on the rail are in the list called `DROP`.
-- `photos/`: studio renders of each garment, split into layers (light, sheen, masks, hanger, shadow). Made in Blender from simulated cloth.
+- `packs/`: studio renders of each garment from the front, back and side, split into layers (light, sheen, masks, hanger, shadow). Made in Blender from simulated cloth. The older `photos/` folder and `garments.js`, `engine.*` files are no longer used.
 - `photos.js`: light levels and print positions for those photos.
 - `photo.js`: puts any colour and print onto the garment photos.
 - `nairobi.webp`, `matatu.webp`: the two illustrated prints. `wall.webp`: the background.

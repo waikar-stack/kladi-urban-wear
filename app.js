@@ -22,7 +22,7 @@ const DROP=[
  {g:'tee',name:'Mathree Tee',ways:[['White','#f4f4f2','#f4f4f2','#0b1433','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#0b1433'],['Bone','#e9e2d3','#e9e2d3','#0b1433','#e3210b']],
   front:[{t:'img',id:'kladi-matatu',ar:1.1111,s:1.78,x:500,y:470,r:0},T('MATHREE CULTURE','Anton',.52,500,690),T('KLADI URBAN WEAR, NAIROBI','Michroma',.12,500,732)],back:[T('SHUKISHA\nHAPO','Archivo Black',.6,500,330)]},
  {g:'hoodie',name:'Eastlando Hoodie',ways:[['Bone','#e9e2d3','#e9e2d3','#1034a6','#e3210b'],['Stone blue','#6b8ba4','#6b8ba4','#f4f4f2','#1034a6'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
-  front:[T('Eastlando','Pirata One',.9,500,552)],back:[T('Eastlando','Pirata One',1.12,500,320),T('BURUBURU\nUMOJA\nDONHOLM\nKAYOLE\nJERICHO','Anton',.72,500,560)]},
+  front:[T('Eastlando','Pirata One',.66,500,570)],back:[T('Eastlando','Pirata One',1.12,500,320),T('BURUBURU\nUMOJA\nDONHOLM\nKAYOLE\nJERICHO','Anton',.72,500,560)]},
  {g:'jersey',name:'Kladi FC Jersey',ways:[['Scarlet and Egyptian blue','#e3210b','#1034a6','#f4f4f2','#1034a6'],['Egyptian blue and scarlet','#1034a6','#e3210b','#f4f4f2','#e3210b'],['Stone blue and white','#6b8ba4','#f4f4f2','#1034a6','#f4f4f2']],
   front:[T('KLADI','Archivo Black',.82,500,470),K('mark',.4,592,335),T('07','Graduate',.5,408,335)],back:[T('MTAANI','Archivo Black',.55,500,265),T('07','Graduate',2.5,500,485)]},
  {g:'tee',name:'Kladi Pattern Tee',ways:[['Black','#1d1e22','#1d1e22','#f4f4f2','#e3210b'],['Egyptian blue','#1034a6','#1034a6','#f4f4f2','#e3210b'],['Scarlet','#e3210b','#e3210b','#f4f4f2','#1d1e22']],
@@ -39,60 +39,96 @@ const DROP=[
 const N=DROP.length;DROP.forEach(d=>d.way=0);
 const designOf=d=>{const w=d.ways[d.way],m={'@0':w[1],'@1':w[3],'@2':w[4]},f=a=>a.map(l=>({...l,c:m[l.c]||l.c,c2:m[l.c2]||l.c2}));return{g:d.g,body:w[1],trim:w[2],worn:d.worn,wash:d.wash,sides:{front:f(d.front),back:f(d.back)}}};
 
-/* ---------- the rack: swipe through, one piece at a time ---------- */
-const stage=$('stage'),rack=$('rack'),HD=54;
+/* ---------- the rack: everything hangs side on, the piece in the middle turns to face you ---------- */
+const stage=$('stage'),rack=$('rack'),view=$('view'),HD=54,YAW=[0,17,34,51,68],SIDE=68;
 // the last hanger is an empty tee: design your own
 const BLANK={g:'tee',body:'#f4f4f2',trim:'#f4f4f2',sides:{front:[],back:[]}};
 const invite={...BLANK,sides:{front:[{t:'text',text:'YOUR\nDESIGN\nHERE',font:'Anton',s:1.02,x:500,y:470,r:0,c:'#b9c6d1',c2:'#b9c6d1'}],back:[]}};
-const M=N+1,slides=[...Array(M)].map((_,i)=>{const el=document.createElement('button');el.className='slide';el.tabIndex=-1;el.setAttribute('aria-label',i<N?DROP[i].name:'Design your own');el.innerHTML='<span class="hung"><img class="shade" alt="" draggable="false"><canvas></canvas></span>';rack.append(el);return{el,h:el.firstChild,sh:el.querySelector('img'),cv:el.querySelector('canvas'),back:false,key:''}});
-const look=i=>i<N?designOf(DROP[i]):invite;
-let cur=0,W=0,H=0,GW=0,GH=0;
+const M=N+1,items=[...Array(M)].map((_,i)=>({i,pic:{},back:false,turn:1,see:0}));
+const look=i=>i<N?designOf(DROP[i]):invite,garb=i=>look(i).g;
+rack.innerHTML='<i></i>'.repeat(M);
+let cur=0,W=0,H=0,Q=1,GW=0,GH=0,BW=0,STEP=100,THIN=24,PY=0,big=0,zoom=0;
 function size(){
- const w=stage.clientWidth,h=stage.clientHeight;if(w==W&&h==H)return;W=w;H=h;
- const room=H-HD-(W<700?172:176);GW=Math.min(room*FRAME.w/FRAME.h,W<700?W*1.02:760);GH=GW*FRAME.h/FRAME.w;const step=GW*(W<700?.82:.93),lead=Math.max(0,room-GH)*.42;
- rack.style.paddingTop=HD+lead+'px';rack.style.setProperty('--gw',GW+'px');rack.style.setProperty('--gh',GH+'px');rack.style.setProperty('--sw',step+'px');rack.style.setProperty('--pad',(W-step)/2+'px');
- $('pole').style.top=HD+lead+GH*(19/FRAME.h)+'px';$('cap').style.top=HD+lead+GH+4+'px';
- rack.scrollLeft=slides[cur].el.offsetLeft-(W-slides[cur].el.offsetWidth)/2;slides.forEach(s=>s.key='');paintAll();motion();
-}
-function paint(i){const s=slides[i],d=look(i),side=s.back?'back':'front',G=getShot();if(!GW)return;const q=Math.min(devicePixelRatio||1,2.2),w=Math.round(Math.min(GW*q,1144)),h=Math.round(w*FRAME.h/FRAME.w);
- if(!G.has(d.g,side)){G.ready(d.g,side).catch(()=>{setTimeout(()=>paint(i),4000)});return}
- const key=[i<N?DROP[i].way:0,side,w,artStamp].join();if(s.key==key)return;s.key=key;
- const z=w/FRAME.w;s.cv.width=w;s.cv.height=h;s.cv.getContext('2d').drawImage(G.draw(d,side,w,h,{s:z,x:-FRAME.x*z,y:-FRAME.y*z},0,true),0,0);
- const src=`photos/${d.g}-${s.back?'b':'f'}-w.webp`;if(!s.sh.src.endsWith(src))s.sh.src=src;s.el.classList.add('in')}
-// nearest pieces first, so the first screen shows quickly on mobile data
-let artStamp=0,q0=0;const paintAll=()=>{clearTimeout(q0);const o=slides.map((_,i)=>i).sort((a,b)=>Math.abs(a-cur)-Math.abs(b-cur)).filter(i=>Math.abs(i-cur)<(W<700?3:4));const next=()=>{const i=o.shift();if(i===undefined)return;paint(i);q0=setTimeout(next,16)};next()};
-let lt=0;const later=()=>{artStamp++;clearTimeout(lt);lt=setTimeout(()=>{paintAll();redrawAll()},30)};
-// gentle swing while the rack moves
-let lastX=0,ang=0,vel=0,mf=0;
+ const w=stage.clientWidth,h=stage.clientHeight;if(w==W&&h==H)return;W=w;H=h;Q=Math.min(devicePixelRatio||1,2);
+ const phone=W<700,room=H-HD-(phone?172:176),k=FRAME.w/FRAME.h;
+ BW=Math.min(room*k,phone?W*1.12:760);GW=phone?Math.min(BW*.88,W*.97):BW*.86;GH=GW/k;
+ STEP=GW*.40;THIN=phone?GW*.066:Math.max(GW*.085,Math.min(GW*.15,(W*.94-GW)/(M+1)));PY=HD+Math.max(4,(room-GH)*.42)+GH*.017;
+ view.width=W*Q;view.height=H*Q;rack.style.setProperty('--st',STEP+'px');rack.style.setProperty('--pad',(W-STEP)/2+'px');$('pole').style.top=PY+'px';
+ rack.scrollLeft=cur*STEP;items.forEach(o=>o.pic={});place();queue();motion()}
+const place=()=>{const b=big?BW:GW;$('cap').style.transform=`translateY(${Math.min(H-(W<700?172:170),PY+b*FRAME.h/FRAME.w*.985+4)}px)`};
+/* pictures of each piece are made once, one per frame, and kept */
+const crop=v=>v[0]=='y'?[+v.slice(1)>40?210:60,+v.slice(1)>40?620:920]:[FRAME.x,FRAME.w]; // left edge and width that matter in this view
+let art=0;const bad={};
+function make(i,v){const d=look(i),G=getShot(),o=items[i];if(!GW)return false;if(!G.has(d.g,v)){const n=d.g+v;if(!bad[n]){bad[n]=1;G.ready(d.g,v).then(()=>{bad[n]=0;queue()},()=>setTimeout(()=>{bad[n]=0;queue()},4000))}return false}
+ const face=v[0]!='y',px=Math.min((face?BW:GW)*Q,face?1144:660),z=px/FRAME.w,[x,w]=crop(v),c=document.createElement('canvas');c.width=Math.round(w*z);c.height=Math.round(FRAME.h*z);
+ c.getContext('2d').drawImage(G.draw(d,v,c.width,c.height,{s:z,x:-x*z,y:-FRAME.y*z},0,true),0,0);const s=o.pic[v]?.s||{im:null};if(!s.im&&!s.on){s.on=1;KladiGL.shadow(d.g,v).then(m=>{s.im=m;motion()},()=>s.on=0)}
+ o.pic[v]={c,x,w,s,art};motion();return true}
+let qt=0;const queue=()=>{if(!qt)qt=setTimeout(work,0)};
+function work(){qt=0;const near=[...items].sort((a,b)=>Math.abs(a.i-cur)-Math.abs(b.i-cur)),jobs=[[cur,'front']];
+ for(const o of near)jobs.push([o.i,'y68']);
+ for(const o of near.slice(0,3))jobs.push([o.i,'front'],[o.i,'y34'],[o.i,'y17'],[o.i,'y51']);if(cur<N)jobs.push([cur,'back']);
+ for(const o of items)if(Math.abs(o.i-cur)>2)for(const v in o.pic)if(v!='y68')delete o.pic[v]; // keep memory low on small phones
+ for(const[i,v]of jobs)if(items[i].pic[v]?.art!==art&&make(i,v)){qt=setTimeout(work,drag?.on||busy?34:8);return}}
+let lt=0;const later=()=>{art++;clearTimeout(lt);lt=setTimeout(()=>{queue();redrawAll()},30)};
+/* drawing */
+const wide=a=>Math.cos(a*Math.PI/180)+.16*Math.sin(a*Math.PI/180),ease=t=>t*t*(3-2*t);
+function hangOne(c,o,X,yaw,S,alpha,ang,shade){
+ const P=o.pic;let A,B,t=0;
+ if(o.back&&P.back){A=P.back;A.a=0}else{
+  const have=YAW.map((a,n)=>({a,p:P[n?'y'+a:'front']})).filter(e=>e.p);if(!have.length)return;
+  let lo=have[0],hi=have[have.length-1];for(const e of have){if(e.a<=yaw)lo=e;}for(const e of[...have].reverse())if(e.a>=yaw)hi=e;
+  if(lo.a>yaw)lo=hi;if(hi.a<yaw)hi=lo;A=lo.p;A.a=lo.a;if(hi!=lo){B=hi.p;B.a=hi.a;t=ease(Math.max(0,Math.min(1,((yaw-lo.a)/(hi.a-lo.a)-.25)/.5)))}}
+ const put=(p,al)=>{const k=wide(yaw)/wide(p.a)*o.turn;if(al<=0)return;c.globalAlpha=al;
+  if(shade){const m=p.s.im;if(m)c.drawImage(m,(FRAME.x-500)*k*S,-S*19,1400*k*S,FRAME.h*S)}else c.drawImage(p.c,(p.x-500)*k*S,-S*19,p.w*k*S,FRAME.h*S)};
+ c.save();c.translate(X,PY);c.rotate(ang*Math.PI/180);
+ if(shade){put(A,alpha*(1-t));if(B)put(B,alpha*t)}else if(!B||t<=0)put(A,alpha);else if(t>=1)put(B,alpha);else{put(A,alpha);put(B,alpha*t)}
+ c.restore()}
+let lastX=0,ang=0,vel=0,mf=0,busy=0,fresh=0;
 function motion(){if(!mf)mf=requestAnimationFrame(frame)}
-function frame(){mf=0;const x=rack.scrollLeft,dx=x-lastX;lastX=x;if(!still){vel+=(-ang*.055-vel*.13)+Math.max(-40,Math.min(40,dx))*.010;ang+=vel}
- const mid=x+W/2;let best=0,bd=1e9;slides.forEach((s,i)=>{const c=s.el.offsetLeft+s.el.offsetWidth/2,t=(c-mid)/s.el.offsetWidth,a=Math.min(1,Math.abs(t));if(Math.abs(c-mid)<bd){bd=Math.abs(c-mid);best=i}if(Math.abs(t)<4)s.h.style.transform=`rotate(${(ang*(1+(i%3)*.18)).toFixed(3)}deg) scale(${(1-a*.1).toFixed(4)})`;s.el.style.zIndex=20-Math.round(Math.abs(t)*2)});
- if(best!=cur){const o=slides[cur];cur=best;if(o.back){o.back=false}ui();paintAll()}
- if(Math.abs(dx)>.2||Math.abs(vel)>.004||Math.abs(ang)>.02)motion()}
+function frame(){mf=0;if(!W)return;const x=rack.scrollLeft,dx=x-lastX;lastX=x;busy=Math.abs(dx)>.5;const pos=x/STEP;
+ if(!still){vel+=(-ang*.05-vel*.12)+Math.max(-34,Math.min(34,dx))*.011;ang+=vel}
+ zoom+=(big-zoom)*(still?1:.16);if(Math.abs(big-zoom)<.004)zoom=big;
+ const c=view.getContext('2d');c.setTransform(Q,0,0,Q,0,0);c.clearRect(0,0,W,H);
+ const z=ease(Math.max(0,Math.min(1,zoom))),L=[];
+ for(const o of items){const d=o.i-pos,a=Math.abs(d),n=Math.min(1,a),k=ease(n);
+  let X=Math.sign(d)*(STEP*1.02*n+Math.max(0,a-1)*THIN);X*=1+z*.9;X=W/2+X;if(X<-GW*.4||X>W+GW*.4)continue;
+  const full=(GW+(BW-GW)*z)/FRAME.w,S=full*(1-k*.05)*(1-z*k*.12);o.see=Math.min(1,o.see+(o.pic.y68||o.pic.front?.09:0));if(o.see<1&&(o.pic.y68||o.pic.front))fresh=1;
+  L.push({o,X,S,a,yaw:SIDE*k,al:o.see*(1-z*k*.93),ang:ang*(1+(o.i%3)*.22)*(1-.25*k)})}
+ // pieces side on overlap like on a real rail (each one covers the next), the facing piece is in front
+ L.sort((p,q)=>(p.a<1||q.a<1)?q.a-p.a:q.o.i-p.o.i);
+ for(const e of L)hangOne(c,e.o,e.X,e.yaw,e.S,e.al*(e.a<1?.8-.4*e.a:.4),e.ang,true);
+ for(const e of L)hangOne(c,e.o,e.X,e.yaw,e.S,e.al,e.ang,false);
+ const b=Math.max(0,Math.min(M-1,Math.round(pos)));if(b!=cur){const o=items[cur];if(o.back){o.back=false}cur=b;ui();queue()}
+ if(busy||zoom!=big||fresh||Math.abs(vel)>.004||Math.abs(ang)>.02)motion();fresh=0}
 rack.addEventListener('scroll',motion,{passive:true});
-const to=(i,smooth=true)=>{i=Math.max(0,Math.min(M-1,i));const e=slides[i].el;rack.scrollTo({left:e.offsetLeft-(W-e.offsetWidth)/2,behavior:smooth&&!still?'smooth':'auto'})};
-function flip(){const s=slides[cur],i=cur;if(i>=N)return;const G=getShot(),side=s.back?'front':'back';const run=()=>{if(cur!=i)return;s.cv.style.transition='transform .16s ease-in';s.cv.style.transform='scaleX(.02)';setTimeout(()=>{s.back=!s.back;paint(i);ui();s.cv.style.transition='transform .2s ease-out';s.cv.style.transform=''},still?0:160)};G.has(DROP[i].g,side)?run():G.ready(DROP[i].g,side).then(run,()=>toast('Could not load the photo. Check your connection.'))}
+const to=(i,smooth=true)=>rack.scrollTo({left:Math.max(0,Math.min(M-1,i))*STEP,behavior:smooth&&!still?'smooth':'auto'});
+const closer=v=>{big=v;place();ui();motion()};
+function flip(){const o=items[cur],i=cur;if(i>=N||o.turn!=1)return;const v=o.back?'front':'back',go=()=>{if(cur!=i)return;if(o.pic[v]?.art!==art&&!make(i,v))return;const t0=performance.now(),T=still?1:360;let done=0;
+  const step=()=>{const t=Math.min(1,(performance.now()-t0)/T);if(t>=.5&&!done){done=1;o.back=!o.back;ui()}o.turn=t>=1?1:Math.max(.03,Math.abs(Math.cos(Math.PI*t)));motion();if(t<1)requestAnimationFrame(step)};step()};
+ getShot().has(garb(i),v)?go():getShot().ready(garb(i),v).then(go,()=>toast('Could not load the photo. Check your connection.'))}
 let shown='';
 function ui(){
- const own=cur>=N,d=DROP[cur],s=slides[cur],key=[cur,d?.way,s.back,d&&CONFIG.garments[d.g].price].join();if(key==shown)return;shown=key;$('prev').disabled=cur==0;$('next').disabled=cur==M-1;
+ const own=cur>=N,d=DROP[cur],s=items[cur],key=[cur,d?.way,s.back,big,d&&CONFIG.garments[d.g].price].join();if(key==shown)return;shown=key;$('prev').disabled=cur==0;$('next').disabled=cur==M-1;
  $('cap').innerHTML=own?`<h1>Design your own</h1><p>Your words, your logo, any piece, any colour.</p><div class="row"><button class="btn" data-a="blank">Start designing</button></div>`
-  :`<h1>${esc(d.name)}</h1><p class="sub"><b>${ksh(CONFIG.garments[d.g].price)}</b><span class="dots">${d.ways.map((w,n)=>`<button data-w="${n}" aria-pressed="${n==d.way}" aria-label="${esc(w[0])}"><i style="background:linear-gradient(135deg,${w[1]} 50%,${w[2]} 50%)"></i></button>`).join('')}</span></p><div class="row"><button class="btn" data-a="buy">Pick your size</button><button class="btn w" data-a="custom">Customise</button><button class="btn o" data-a="flip">${s.back?'See front':'See back'}</button></div><p class="n">${cur+1} of ${M}</p>`;
+  :`<h1>${esc(d.name)}</h1><p class="sub"><b>${ksh(CONFIG.garments[d.g].price)}</b><span class="dots">${d.ways.map((w,n)=>`<button data-w="${n}" aria-pressed="${n==d.way}" aria-label="${esc(w[0])}"><i style="background:linear-gradient(135deg,${w[1]} 50%,${w[2]} 50%)"></i></button>`).join('')}</span></p><div class="row"><button class="btn" data-a="buy">Pick your size</button><button class="btn w" data-a="custom">Customise</button><button class="btn o" data-a="flip">${s.back?'See front':'See back'}</button></div><p class="n">${big?'<button class="lk2" data-a="rail">Back to the rack</button>':`${cur+1} of ${M}. Tap the piece for a closer look`}</p>`;
 }
 $('prev').onclick=()=>to(cur-1);$('next').onclick=()=>to(cur+1);
 $('cap').onclick=e=>{const b=e.target.closest('button'),a=b?.dataset.a,d=DROP[cur];if(!b)return;
- if(b.dataset.w){d.way=+b.dataset.w;paint(cur);ui()}
+ if(b.dataset.w){d.way=+b.dataset.w;items[cur].pic={...(items[cur].pic)};for(const v in items[cur].pic)items[cur].pic[v].art=-1;ui();queue()}
+ if(a=='rail')closer(0);
  if(a=='flip')flip();
  if(a=='blank')studio(BLANK,'My design');
  if(a=='custom')studio(designOf(d),'My '+d.name);
  if(a=='buy')sizes({name:d.name,colour:d.ways[d.way][0],design:designOf(d),custom:false})};
-// a tap on the piece in front turns it round, a tap on a neighbour brings it forward
-let drag=null;rack.addEventListener('click',e=>{const i=slides.findIndex(s=>s.el.contains(e.target));if(i<0||drag?.moved)return;i!=cur?to(i):i<N?flip():studio(BLANK,'My design')});
+// tap the piece in front for a closer look, tap one at the side to bring it forward
+let drag=null;const under=x=>{const p=rack.scrollLeft/STEP,d=x-W/2;let i=cur,m=GW*.33;if(Math.abs(d)>m){const s=Math.sign(d);i=Math.round(p+s*(1+Math.max(0,Math.abs(d)-STEP-GW*.1)/THIN))}return Math.max(0,Math.min(M-1,i))};
+rack.addEventListener('click',e=>{if(drag?.moved)return;const r=stage.getBoundingClientRect(),y=e.clientY-r.top,i=under(e.clientX-r.left);if(y<PY-10||y>PY+(big?BW:GW)*1.07)return big&&closer(0);i!=cur?big?closer(0):to(i):i<N?closer(big?0:1):studio(BLANK,'My design')});
 // mouse users can drag the rack or use the wheel
-rack.addEventListener('pointerdown',e=>{drag=e.pointerType=='mouse'&&e.button==0?{x:e.clientX,s:rack.scrollLeft,on:1}:null});
-addEventListener('pointermove',e=>{if(!drag?.on)return;const d=e.clientX-drag.x;if(Math.abs(d)>6){drag.moved=true;rack.style.scrollSnapType='none';rack.scrollLeft=drag.s-d}});
-addEventListener('pointerup',e=>{if(!drag?.on)return;drag.on=0;if(drag.moved){const d=e.clientX-drag.x;to(Math.abs(d)>50&&cur==slides.findIndex(s=>Math.abs(s.el.offsetLeft-(W-s.el.offsetWidth)/2-drag.s)<4)?cur-Math.sign(d):cur);setTimeout(()=>{rack.style.scrollSnapType='';drag=null},420)}});
-let wl=0;stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();if(Date.now()-wl<380||Math.abs(e.deltaY)<8)return;wl=Date.now();to(cur+Math.sign(e.deltaY))},{passive:false});
-addEventListener('keydown',e=>{if($('dlg').open||!$('studio').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowLeft'){e.preventDefault();to(cur-1)}if(e.key=='ArrowRight'){e.preventDefault();to(cur+1)}});
+rack.addEventListener('pointerdown',e=>{drag=e.pointerType=='mouse'&&e.button==0?{x:e.clientX,s:rack.scrollLeft,on:1,l:e.clientX,t:e.timeStamp,v:0}:null});
+addEventListener('pointermove',e=>{if(!drag?.on)return;const d=e.clientX-drag.x,q=Math.max(1,e.timeStamp-drag.t);drag.v=drag.v*.6+(e.clientX-drag.l)/q*.4;drag.l=e.clientX;drag.t=e.timeStamp;if(Math.abs(d)>6||drag.moved){drag.moved=true;rack.style.scrollSnapType='none';rack.scrollLeft=drag.s-d}});
+addEventListener('pointerup',e=>{if(!drag?.on)return;drag.on=0;if(drag.moved){to(Math.round((rack.scrollLeft-drag.v*160)/STEP));setTimeout(()=>{rack.style.scrollSnapType='';drag=null},520)}});
+let wl=0;stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();if(Date.now()-wl<170||Math.abs(e.deltaY)<8)return;wl=Date.now();to(cur+Math.sign(e.deltaY))},{passive:false});
+addEventListener('keydown',e=>{if($('dlg').open||!$('studio').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='Escape'&&big)closer(0);if(e.key=='ArrowLeft'){e.preventDefault();to(cur-1)}if(e.key=='ArrowRight'){e.preventDefault();to(cur+1)}});
 
 /* ---------- studio ---------- */
 const CL=['#1034a6','#6b8ba4','#e3210b','#f4f4f2','#e9e2d3','#1d1e22','#8b8e95','#1a2550','#a9bccb','#5c1029','#e8641b','#f7c916','#0c6b38','#f3a6c8'];

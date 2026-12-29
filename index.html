@@ -40,14 +40,11 @@ h1,h2,h3,p{margin:0}
 /* rail */
 .stage{position:relative;overflow:hidden;background:#b9c9d5 url(wall.webp) center/cover}
 #pole{position:absolute;left:-10px;right:-10px;height:11px;margin-top:-5px;border-radius:6px;background:linear-gradient(#fdfdfc,#eceeef 30%,#c3c9ce 72%,#9aa3ab);box-shadow:0 34px 20px -6px rgba(30,45,65,.20),0 3px 4px rgba(30,45,65,.18);z-index:1}
-#rack{position:absolute;inset:0;z-index:2;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:54px var(--pad) 0;overscroll-behavior-x:contain}
+#view{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#rack{position:absolute;inset:0;z-index:3;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 var(--pad);overscroll-behavior-x:contain;cursor:grab}
 #rack::-webkit-scrollbar{display:none}
-.slide{flex:none;width:var(--sw);height:var(--gh);padding:0;position:relative;scroll-snap-align:center;scroll-snap-stop:always;opacity:0;transition:opacity .35s}.slide.in{opacity:1}
-.slide:focus-visible{outline:0}
-.hung{position:absolute;left:50%;top:0;width:var(--gw);height:var(--gh);margin-left:calc(var(--gw)/-2);transform-origin:50% 1.4%;will-change:transform;pointer-events:none}
-.hung canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 0}
-.shade{position:absolute;left:0;top:0;width:134.615%;height:100%;max-width:none;opacity:.78;-webkit-mask:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 86%,transparent);mask-composite:intersect}
-.cap{position:absolute;left:0;right:0;z-index:15;text-align:center;padding:0 16px;display:grid;justify-items:center;gap:6px;pointer-events:none}
+#rack i{flex:none;width:var(--st);height:100%;scroll-snap-align:center}
+.cap{position:absolute;left:0;right:0;top:0;transition:transform .35s ease;z-index:15;text-align:center;padding:0 16px;display:grid;justify-items:center;gap:6px;pointer-events:none}
 .cap>*{pointer-events:auto}
 .cap h1{font-weight:900;font-size:clamp(23px,3.4vw,38px);line-height:1.05;pointer-events:none}
 .cap p{pointer-events:none}
@@ -61,7 +58,7 @@ h1,h2,h3,p{margin:0}
 .nav svg{width:20px;height:20px}
 #prev{left:14px}#next{right:14px}
 .nav:disabled{opacity:.25}@media(max-width:699px){.nav{display:none}}
-.btn.o{background:none;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}.n{font-size:13px;opacity:.75}
+.btn.o{background:none;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}.n{font-size:14px;color:#26334f}.cap .n{pointer-events:auto}.lk2{font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 12px}
 .cap .sub{pointer-events:auto}.sub{display:flex;align-items:center;gap:14px;font-size:18px}.sub b{font-weight:900}
 .dots{display:flex}.dots button{width:44px;min-height:44px;padding:0;display:grid;place-items:center}.dots i{width:27px;height:27px;border-radius:50%;box-shadow:0 0 0 1px rgba(11,20,51,.25),inset 0 0 0 2px rgba(255,255,255,.35)}.dots [aria-pressed=true] i{box-shadow:0 0 0 3px #d9e3ea,0 0 0 5.5px var(--blue)}
 
@@ -135,6 +132,7 @@ dialog::backdrop{background:rgba(18,19,23,.55)}
   </header>
   <main class="stage" id="stage" aria-label="Clothes rack">
     <div id="pole"></div>
+    <canvas id="view"></canvas>
     <div id="rack"></div>
     <button class="nav" id="prev" aria-label="Previous piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 4 7 12l8 8"/></svg></button>
     <button class="nav" id="next" aria-label="Next piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m9 4 8 8-8 8"/></svg></button>
