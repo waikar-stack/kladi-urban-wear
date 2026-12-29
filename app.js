@@ -68,7 +68,10 @@ function work(){qt=0;const near=[...items].sort((a,b)=>Math.abs(a.i-cur)-Math.ab
  for(const o of near)jobs.push([o.i,'y68']);
  for(const o of near.slice(0,3))jobs.push([o.i,'front'],[o.i,'y34'],[o.i,'y17'],[o.i,'y51']);if(cur<N)jobs.push([cur,'back']);
  for(const o of items)if(Math.abs(o.i-cur)>2)for(const v in o.pic)if(v!='y68')delete o.pic[v]; // keep memory low on small phones
- for(const[i,v]of jobs)if(items[i].pic[v]?.art!==art&&make(i,v)){qt=setTimeout(work,drag?.on||busy?34:8);return}}
+ for(const[i,v]of jobs)if(items[i].pic[v]?.art!==art&&make(i,v)){qt=setTimeout(work,drag?.on||busy?34:8);return}
+ // nothing left to draw: fetch the other garments one by one, so the first long swipe is smooth
+ if(busy||drag?.on){qt=setTimeout(work,200);return}
+ const G=getShot();if(!Object.values(bad).some(Boolean))for(const v of['y34','y17','y51','front'])for(const o of near){const g=garb(o.i);if(!G.has(g,v)){bad[g+v]=1;G.ready(g,v).then(()=>{bad[g+v]=0;queue()},()=>setTimeout(()=>{bad[g+v]=0;queue()},6000));return}}}
 let lt=0;const later=()=>{art++;clearTimeout(lt);lt=setTimeout(()=>{queue();redrawAll()},30)};
 let rt=0;const arrived=()=>{clearTimeout(rt);rt=setTimeout(()=>{queue();redrawAll()},30)};
 /* drawing */
