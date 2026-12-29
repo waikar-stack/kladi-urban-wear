@@ -72,7 +72,7 @@ function work(){qt=0;const near=[...items].sort((a,b)=>Math.abs(a.i-cur)-Math.ab
  // nothing left to draw: fetch the other garments one by one, so the first long swipe is smooth
  if(busy||drag?.on){qt=setTimeout(work,200);return}
  const G=getShot();if(!Object.values(bad).some(Boolean))for(const v of['y34','y17','y51','front'])for(const o of near){const g=garb(o.i);if(!G.has(g,v)){bad[g+v]=1;G.ready(g,v).then(()=>{bad[g+v]=0;queue()},()=>setTimeout(()=>{bad[g+v]=0;queue()},6000));return}}}
-let lt=0;const later=()=>{art++;clearTimeout(lt);lt=setTimeout(()=>{queue();redrawAll()},30)};
+let lt=0;const later=()=>{art++;getShot().forget();clearTimeout(lt);lt=setTimeout(()=>{queue();redrawAll()},30)};
 let rt=0;const arrived=()=>{clearTimeout(rt);rt=setTimeout(()=>{queue();redrawAll()},30)};
 /* drawing */
 const wide=a=>Math.cos(a*Math.PI/180)+.16*Math.sin(a*Math.PI/180),ease=t=>t*t*(3-2*t);

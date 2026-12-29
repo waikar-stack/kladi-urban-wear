@@ -28,7 +28,7 @@ const code=side=>side=='back'?'b':side[0]=='y'?side:'f'; // 'y34' is the front t
 const packs={},pack=n=>packs[n]||(packs[n]=fetch(`packs/${n}.pack?v=8`).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>{const k=new DataView(b).getUint32(0,true);return{b,o:4+k,ix:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k)))}}).catch(e=>{delete packs[n];throw e}));
 const layer=(k,v,x)=>pack(k+'-'+(v=='y68'?'side':v[0]=='y'?'turn':v)).then(({b,o,ix})=>new Promise((ok,no)=>{const[a,n]=ix[v+'-'+x],u=URL.createObjectURL(new Blob([new Uint8Array(b,o+a,n)],{type:'image/webp'})),i=new Image;i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u}));
 class Shot{
- constructor(tools){this.t=tools;this.c=document.createElement('canvas');this.sets={};this.art=document.createElement('canvas');this.onload=()=>{};this.init();
+ constructor(tools){this.t=tools;this.c=document.createElement('canvas');this.sets={};this.onload=()=>{};this.init();
   this.c.addEventListener('webglcontextlost',e=>e.preventDefault());this.c.addEventListener('webglcontextrestored',()=>{this.sets={};this.init();this.onload()})}
  init(){const g=this.g=this.c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:false});if(!g)throw Error('WebGL 2 is not available');
   const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(x));return x},p=this.p=g.createProgram();
@@ -45,10 +45,14 @@ class Shot{
    for(let i=0;i<w*H;i++){const a=i*4,b=a+w*H*4;f[i*2]=((d[a]*4+(d[b]+32>>6))/4-128)*far;f[i*2+1]=((d[a+1]*4+(d[b+1]+32>>6))/4-128)*far}
    n.t=[this.tex(I[0],1),this.tex(I[1],1),this.tex(I[2],1),this.tex(I[3],1),this.tex(null,0,{w,h:H,d:f})];this.onload(k,side)}).catch(e=>{delete this.sets[id];throw e})}
  has(k,side){return!!this.sets[k+'-'+code(side)]?.t}
+ // painted prints are kept, so turning a piece on the rack does not paint them again
+ print(d,side,A,z){const K=this.kept||(this.kept=new Map),k=[d.g,side,z.toFixed(3),d.worn?1:0,JSON.stringify(d.sides[side])].join();let c=K.get(k);if(c){K.delete(k);K.set(k,c);return c}
+  c=document.createElement('canvas');c.width=Math.ceil(A[2]*z);c.height=Math.ceil(A[3]*z);const x=c.getContext('2d',{willReadFrequently:true});x.scale(z,z);x.translate(-A[0],-A[1]);this.t.artwork(x,d,side,z);K.set(k,c);if(K.size>36){const o=K.keys().next().value;K.get(o).width=0;K.delete(o)}return c}
+ forget(){this.kept=null}
  // V: {s,x,y} maps pattern units to pixels
  draw(d,side,w,h,V,_,hang=false){const g=this.g,n=this.sets[d.g+'-'+code(side)];w=Math.round(w);h=Math.round(h);if(this.c.width!=w||this.c.height!=h){this.c.width=w;this.c.height=h}
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);if(!n?.t){this.ready(d.g,side).catch(()=>{});return this.c}
-  const A=this.t.areaOf(d.g,side),z=Math.min(3,Math.max(1,V.s*1.35)),c=this.art;c.width=Math.ceil(A[2]*z);c.height=Math.ceil(A[3]*z);const x=c.getContext('2d');x.scale(z,z);x.translate(-A[0],-A[1]);this.t.artwork(x,d,side[0]=='y'?'front':side,z);
+  const A=this.t.areaOf(d.g,side),z=Math.min(3,Math.max(1,V.s*1.35)),c=this.print(d,side[0]=='y'?'front':side,A,z);
   const bind=(i,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t)};bind(5,this.artT);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);g.generateMipmap(g.TEXTURE_2D);
   if(d.wash&&!this.cloud){const k=document.createElement('canvas');k.width=k.height=512;const y=k.getContext('2d');y.fillStyle='#808080';y.fillRect(0,0,512,512);y.drawImage(this.t.cloud(),0,0);y.drawImage(this.t.cloud(),0,0);g.activeTexture(g.TEXTURE6);this.cloud=this.tex(k,1);for(const q of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,q,g.REPEAT)}
   n.t.forEach((t,i)=>bind(i,t));bind(6,this.cloud);const l=this.l,b=hex(d.body),lum=b[0]*.3+b[1]*.6+b[2]*.1,m=META[d.g].v[code(side)];

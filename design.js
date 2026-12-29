@@ -16,7 +16,7 @@ const cloud=(()=>{let c;return()=>{if(c)return c;c=document.createElement('canva
 let tmp=null;
 function artwork(c,d,side,s){ // the design on its own, clipped to the printable box
  const A=areaOf(d.g,side);if(!d.sides[side].length)return;
- tmp=tmp||document.createElement('canvas');const w=Math.ceil(A[2]*s),h=Math.ceil(A[3]*s);tmp.width=w;tmp.height=h;const t=tmp.getContext('2d');t.scale(s,s);t.translate(-A[0],-A[1]);
+ tmp=tmp||document.createElement('canvas');const w=Math.ceil(A[2]*s),h=Math.ceil(A[3]*s);tmp.width=w;tmp.height=h;const t=tmp.getContext('2d',{willReadFrequently:true});t.scale(s,s);t.translate(-A[0],-A[1]);
  const small=l=>box(l)[1]*l.s<44||(l.t=='text'&&l.s<.4);for(const l of d.sides[side])if(!d.worn||!small(l))layer(t,l);
  if(d.worn){t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='destination-out';t.scale(s*.9,s*.9);t.fillStyle=t.createPattern(noise(),'repeat');t.fillRect(0,0,w/s*1.2,h/s*1.2);t.globalCompositeOperation='source-over';t.setTransform(s,0,0,s,-A[0]*s,-A[1]*s);for(const l of d.sides[side])if(small(l))layer(t,l)}
  c.drawImage(tmp,A[0],A[1],A[2],A[3]);
@@ -51,7 +51,7 @@ const areaOf=(g,side)=>AREA[g][side=='back'?1:0]||AREA[g][0];
 const svgArt=k=>`<svg viewBox="0 0 200 200">${ART[k].slice(1).map(a=>`<path fill-rule="evenodd" fill="${a[0]?'#e3210b':'#1034a6'}" d="${a[1]}"/>`).join('')}</svg>`;
 const FONTS={'Archivo Black':'Heavy',Anton:'Tall','Pirata One':'Gothic','Sedgwick Ave Display':'Tag','Rubik Spray Paint':'Spray','Permanent Marker':'Marker','Rubik Glitch':'Glitch',Graduate:'Varsity',Michroma:'Tech'};
 const IMGS={'kladi-pattern':'pattern.webp','kladi-nairobi':'nairobi.webp','kladi-matatu':'matatu.webp'},IC={}; // ids starting with kladi- are our own artwork
-const imgOf=id=>{if(!IC[id]&&IMGS[id]){const i=new Image;i.onload=()=>{i.ok=1;api.onImage()};i.src=IMGS[id];IC[id]=i}return IC[id]};
+const imgOf=id=>{if(!IC[id]&&IMGS[id]){const i=new Image;i.onload=()=>{i.ok=1;shot&&shot.forget();api.onImage()};i.src=IMGS[id];IC[id]=i}return IC[id]};
 const mc=document.createElement('canvas').getContext('2d');
 function box(l){ // unscaled size of a layer
  if(l.t=='art')return[200,200];
